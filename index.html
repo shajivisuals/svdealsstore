@@ -140,7 +140,7 @@ function render(){
       <div class="img" style="background:${p.bg}" onclick="openP(${p.id})">${p.tag?`<span class="tag">${p.tag}</span>`:""}${p.emoji}${(p.imgs?p.imgs[0]:p.img)?`<img src="${p.imgs?p.imgs[0]:p.img}" alt="${p.name}" loading="lazy" onerror="this.remove()">`:""}</div>
       <h3 style="cursor:pointer" onclick="openP(${p.id})">${p.name}</h3>
       <div class="price">${money(p.price)}<s>${money(p.was)}</s><em>${off}% off</em></div>
-      <div class="stars">${stars(p.rating)} <span>(${p.n.toLocaleString()})</span></div>
+      ${p.n?`<div class="stars">${stars(p.rating)} <span>(${p.n.toLocaleString()})</span></div>`:""}
       <button class="add" onclick="add(${p.id})">Add to cart</button></article>`}).join(""):`<div class="empty">No products found. Try another search or category.</div>`;
   renderCats();
 }

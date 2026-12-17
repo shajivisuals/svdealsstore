@@ -78,7 +78,7 @@ else{
  const rel=PRODUCTS.filter(x=>x.id!==P.id).sort((a,b)=>(b.cat===P.cat)-(a.cat===P.cat)).slice(0,4);
  $("page").innerHTML=`<nav class="crumb"><a href="index.html">Home</a> › <a href="index.html?cat=${P.cat}#products">${P.cat}</a> › ${P.name}</nav>
  <div class="pg"><div class="gal"><div class="main" style="background:${P.bg}">${P.emoji}${im.length?`<img id="mimg" alt="${P.name}" onerror="this.style.display='none'">`:""}</div><div class="thumbs" id="thumbs">${im.length>1?im.map((u,i)=>`<button aria-label="Photo ${i+1}" onclick="setImg(${i})"><img src="${u}" alt="" onerror="this.remove()"></button>`).join(""):""}</div></div>
- <div class="info"><h1>${P.name}</h1><div class="stars">${stars(P.rating)} <span>(${P.n.toLocaleString()} reviews)</span></div>
+ <div class="info"><h1>${P.name}</h1>${P.n?`<div class="stars">${stars(P.rating)} <span>(${P.n.toLocaleString()} reviews)</span></div>`:""}
  <div class="price">${money(P.price)}<s>${money(P.was)}</s><em>${off}% off</em></div><div class="save">You save ${money(P.was-P.price)}</div>
  ${P.desc?`<p class="d">${P.desc}</p>`:""}
  <div class="qrow">Quantity<div class="qty2"><button onclick="q(-1)" aria-label="Decrease">−</button><span id="qv">1</span><button onclick="q(1)" aria-label="Increase">+</button></div></div>
