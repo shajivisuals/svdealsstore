@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SvDealsStore</title><link rel="stylesheet" href="style.css">
+<style>
+.crumb{font-size:13px;color:var(--grey);padding:18px 0 0}.crumb a:hover{color:var(--red)}
+.pg{display:grid;grid-template-columns:1.1fr 1fr;gap:40px;padding:20px 0 10px}
+.thumbs{flex-wrap:wrap}.thumbs button{width:70px;height:70px}
+.info h1{font-size:26px;line-height:1.25;margin-bottom:8px}
+.info .price{font-size:32px}.info .price s{font-size:17px}.info .price em{font-size:15px}
+.save{display:inline-block;background:#e8f5e9;color:#1b5e20;font-weight:700;font-size:13px;border-radius:6px;padding:3px 9px;margin:6px 0 10px}
+.info h2{font-size:18px;margin:22px 0 8px}.info ul{margin:0 0 6px 20px}.info li{margin:7px 0}
+.info p.d{color:#444;margin:12px 0}
+.qrow{display:flex;align-items:center;gap:14px;margin:20px 0 12px;font-weight:600}
+.qty2{display:flex;align-items:center;border:1.5px solid var(--line);border-radius:999px}.qty2 button{width:40px;height:40px;background:none;font-size:20px}.qty2 span{min-width:30px;text-align:center}
+.buy{display:flex;gap:10px}.buy .btn{flex:1;text-align:center;padding:15px;font-size:16px}
+.btn.outline{background:#fff;color:var(--ink);border:2px solid var(--ink)}.btn.outline:hover{background:var(--ink);color:#fff}
+.btn.navy{background:var(--ink)}.btn.navy:hover{background:#0c1530}
+.mini{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:18px;font-size:13px}
+.mini div{background:var(--soft);border-radius:10px;padding:12px}
+.spec{width:100%;border-collapse:collapse;font-size:14px}.spec td{padding:9px 0;border-bottom:1px solid var(--line)}.spec td:first-child{color:var(--grey);width:38%}
+.gal .main{position:relative;display:grid;place-items:center;font-size:120px}
+.gal .main img{position:absolute;inset:0}
+@media(max-width:820px){.pg{grid-template-columns:1fr}.buy{flex-direction:column}}
+</style></head><body>
+<div class="topbar">🚚 Free shipping on orders over $35 &nbsp;|&nbsp; 30-day easy returns</div>
+<header><div class="wrap head">
+<a class="logo" href="index.html" aria-label="SvDealsStore home"><img src="logo.png" alt="SvDealsStore"></a>
+<a class="nav-link" href="index.html#categories">Categories</a><a class="nav-link" href="index.html#products">Deals</a>
+<form class="search" role="search" onsubmit="event.preventDefault();location.href='index.html?q='+encodeURIComponent($('q').value)+'#products'"><input id="q" type="search" placeholder="What can we help you find?" aria-label="Search products"><button aria-label="Search">🔍</button></form>
+<button class="cart-btn" onclick="openCart()" aria-label="Open cart">🛒 Cart<b id="cnt">0</b></button>
+</div></header>
+<main class="wrap" id="page"></main>
+<footer>
+  <div class="wrap">
+    <div class="fcols">
+      <div><div class="flogo"><img src="logo.png" alt="SvDealsStore"></div><p>Everyday deals on products you need.</p></div>
+      <div><h4>Shop</h4><ul><li><a href="#categories">Categories</a></li><li><a href="#products">Today's deals</a></li></ul></div>
+      <div><h4>Help</h4><ul><li><a href="#faq">Shipping</a></li><li><a href="#faq">Returns</a></li><li><a href="#faq">Contact us</a></li></ul></div>
+      <div><h4>Company</h4><ul><li><a href="#">About us</a></li><li><a href="#">Privacy policy</a></li><li><a href="#">Terms of service</a></li></ul></div>
+    </div>
+    <div class="copy">© 2026 SvDealsStore. All rights reserved.</div>
+  </div>
+</footer>
+<div class="shade" id="shade" onclick="closeCart()"></div>
+<aside class="drawer" id="drawer" aria-label="Shopping cart">
+  <header><h2>Your cart</h2><button class="x" onclick="closeCart()" aria-label="Close cart">×</button></header>
+  <div class="items" id="items"></div>
+  <div class="foot">
+    <div class="tot"><span>Subtotal</span><span id="sub">$0.00</span></div>
+    <button class="btn red" onclick="checkout()">Checkout</button>
+    <small>Checkout will connect to PayPal in the next step.</small>
+  </div>
+</aside>
+<div class="toast" id="toast"></div>
+<script src="products.js"></script>
+<script>
+const $=i=>document.getElementById(i),money=n=>"$"+n.toFixed(2),stars=r=>"★".repeat(Math.round(r))+"☆".repeat(5-Math.round(r));
+let cart=[];try{cart=JSON.parse(localStorage.getItem("svcart"))||[]}catch(e){}
+let qty=1;
+function saveCart(){try{localStorage.setItem("svcart",JSON.stringify(cart))}catch(e){}$("cnt").textContent=cart.reduce((a,b)=>a+b.q,0)}
+function add(id,q){const i=cart.find(x=>x.id===id);i?i.q+=q:cart.push({id,q});saveCart()}
+function chg(id,d){const i=cart.find(x=>x.id===id);i.q+=d;if(i.q<=0)cart=cart.filter(x=>x.id!==id);saveCart();drawCart()}
+function drawCart(){let t=0;$("items").innerHTML=cart.length?cart.map(i=>{const p=PRODUCTS.find(x=>x.id===i.id);if(!p)return"";t+=p.price*i.q;
+ return `<div class="item"><div class="th" style="background:${p.bg};overflow:hidden">${p.imgs?`<img src="${p.imgs[0]}" alt="" style="width:100%;height:100%;object-fit:cover">`:p.emoji}</div><div>${p.name}<div class="qty"><button onclick="chg(${p.id},-1)" aria-label="Decrease">−</button>${i.q}<button onclick="chg(${p.id},1)" aria-label="Increase">+</button></div></div><b>${money(p.price*i.q)}</b></div>`}).join(""):`<div class="empty">Your cart is empty.</div>`;$("sub").textContent=money(t)}
+function openCart(){drawCart();$("drawer").classList.add("on");$("shade").classList.add("on")}
+function closeCart(){$("drawer").classList.remove("on");$("shade").classList.remove("on")}
+function checkout(){cart.length?toast("Checkout comes in the next step"):toast("Your cart is empty")}
+function toast(m){const t=$("toast");t.textContent=m;t.classList.add("on");clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove("on"),1800)}
+function q(d){qty=Math.max(1,Math.min(10,qty+d));$("qv").textContent=qty}
+function addNow(){add(P.id,qty);toast("Added to cart")}
+function buyNow(){add(P.id,qty);openCart()}
+function setImg(i){const im=P.imgs;$("mimg").style.display="";$("mimg").src=im[i];[...$("thumbs").children].forEach((b,j)=>b.classList.toggle("on",j===i))}
+const P=PRODUCTS.find(x=>x.id===+new URLSearchParams(location.search).get("id"));
+if(!P){$("page").innerHTML=`<div class="empty" style="padding:80px 0">Product not found. <a href="index.html" style="color:var(--red);font-weight:700">Back to shop</a></div>`}
+else{
+ document.title=P.name+" | SvDealsStore";
+ const im=P.imgs||(P.img?[P.img]:[]),off=Math.round((1-P.price/P.was)*100);
+ const rel=PRODUCTS.filter(x=>x.id!==P.id).sort((a,b)=>(b.cat===P.cat)-(a.cat===P.cat)).slice(0,4);
+ $("page").innerHTML=`<nav class="crumb"><a href="index.html">Home</a> › <a href="index.html?cat=${P.cat}#products">${P.cat}</a> › ${P.name}</nav>
+ <div class="pg"><div class="gal"><div class="main" style="background:${P.bg}">${P.emoji}${im.length?`<img id="mimg" alt="${P.name}" onerror="this.style.display='none'">`:""}</div><div class="thumbs" id="thumbs">${im.length>1?im.map((u,i)=>`<button aria-label="Photo ${i+1}" onclick="setImg(${i})"><img src="${u}" alt="" onerror="this.remove()"></button>`).join(""):""}</div></div>
+ <div class="info"><h1>${P.name}</h1><div class="stars">${stars(P.rating)} <span>(${P.n.toLocaleString()} reviews)</span></div>
+ <div class="price">${money(P.price)}<s>${money(P.was)}</s><em>${off}% off</em></div><div class="save">You save ${money(P.was-P.price)}</div>
+ ${P.desc?`<p class="d">${P.desc}</p>`:""}
+ <div class="qrow">Quantity<div class="qty2"><button onclick="q(-1)" aria-label="Decrease">−</button><span id="qv">1</span><button onclick="q(1)" aria-label="Increase">+</button></div></div>
+ <div class="buy"><button class="btn outline" onclick="addNow()">Add to cart</button><button class="btn red" onclick="buyNow()">Buy now</button></div>
+ <div class="mini"><div>🚚 Free shipping on orders over $35</div><div>↩️ 30-day easy returns</div><div>🔒 Secure checkout</div><div>💬 Support replies within 24 hours</div></div>
+ ${P.bullets?`<h2>About this item</h2><ul>${P.bullets.map(b=>`<li>${b}</li>`).join("")}</ul>`:""}
+ ${P.specs&&P.specs.length?`<h2>Details</h2><table class="spec">${P.specs.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join("")}</table>`:""}
+ </div></div>
+ <section><div class="sec-head"><h2>You may also like</h2></div><div class="grid">${rel.map(x=>{const i0=x.imgs?x.imgs[0]:x.img;return `<article class="card"><a class="img" href="product.html?id=${x.id}" style="background:${x.bg}">${x.tag?`<span class="tag">${x.tag}</span>`:""}${x.emoji}${i0?`<img src="${i0}" alt="${x.name}" loading="lazy" onerror="this.remove()">`:""}</a><h3>${x.name}</h3><div class="price">${money(x.price)}<s>${money(x.was)}</s></div><a class="add" style="text-align:center" href="product.html?id=${x.id}">View details</a></article>`}).join("")}</div></section>`;
+ if(im.length)setImg(0);
+}
+saveCart();
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closeCart()});
+</script></body></html>

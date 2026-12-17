@@ -4,130 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SvDealsStore – Everyday deals, delivered to you</title>
-<style>
-:root{--red:#d9520a;--dark-red:#b8430a;--ink:#16233f;--grey:#666;--line:#e3e3e3;--soft:#f5f5f5;--green:#0b6b3a;--cream:#fff3ea}
-*{box-sizing:border-box;margin:0;padding:0}
-html{scroll-behavior:smooth}
-body{font-family:"Helvetica Neue",Arial,sans-serif;color:var(--ink);background:#fff;line-height:1.45}
-a{color:inherit;text-decoration:none}
-button{font:inherit;cursor:pointer;border:0}
-:focus-visible{outline:3px solid #1a73e8;outline-offset:2px}
-.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
-.topbar{background:var(--ink);color:#fff;font-size:13px;text-align:center;padding:8px 10px}
-header{position:sticky;top:0;z-index:50;background:#fff;border-bottom:1px solid var(--line)}
-.head{display:flex;align-items:center;gap:18px;height:68px}
-.logo{display:flex;align-items:center;flex:none}
-.logo img{height:46px;width:auto;display:block}
-.flogo{background:#fff;border-radius:10px;padding:8px 12px;display:inline-block;margin-bottom:10px}
-.flogo img{height:38px;display:block}
-.nav-link{font-weight:600;font-size:15px;padding:8px 6px}
-.nav-link:hover{color:var(--red)}
-.search{flex:1;display:flex;background:var(--soft);border-radius:999px;overflow:hidden;border:1px solid transparent}
-.search:focus-within{border-color:var(--ink);background:#fff}
-.search input{flex:1;border:0;background:none;padding:12px 18px;font-size:15px;outline:0;min-width:0}
-.search button{background:none;padding:0 16px;font-size:18px}
-.cart-btn{position:relative;background:none;font-size:15px;font-weight:600;padding:8px}
-.cart-btn b{position:absolute;top:-2px;right:-4px;background:var(--red);color:#fff;border-radius:999px;font-size:11px;min-width:18px;height:18px;display:grid;place-items:center;padding:0 4px}
-.hero-banner{background:linear-gradient(135deg,#16233f,#26407a);color:#fff;text-align:center;padding:44px 20px 70px;position:relative;overflow:hidden}
-.hero-banner:before,.hero-banner:after{content:"";position:absolute;border-radius:50%;background:rgba(255,255,255,.07)}
-.hero-banner:before{width:380px;height:380px;left:-120px;top:-160px}
-.hero-banner:after{width:300px;height:300px;right:-80px;bottom:-140px}
-.hero-banner small{color:#ffb27a;font-weight:700;letter-spacing:.04em}
-.hero-banner h1{font-size:clamp(34px,6vw,64px);line-height:1.05;margin:8px 0 10px;font-weight:900}
-.hero-banner p{font-size:18px;margin-bottom:20px;opacity:.95}
-.btn{display:inline-block;background:var(--red);color:#fff;font-weight:700;border-radius:999px;padding:12px 26px}
-.btn:hover{background:var(--dark-red)}
-.count{display:inline-flex;gap:8px;margin-top:18px}
-.count span{background:rgba(255,255,255,.14);border-radius:8px;padding:6px 12px;font-weight:800;font-size:20px;min-width:62px}
-.count em{display:block;font-size:10px;font-style:normal;font-weight:600;opacity:.85}
-.promos{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:-44px;position:relative}
-.promo{border-radius:14px;padding:20px;color:#fff;min-height:170px;display:flex;flex-direction:column;justify-content:flex-end;position:relative;overflow:hidden;transition:transform .2s}
-.promo:hover{transform:translateY(-3px)}
-.promo .em{position:absolute;right:12px;top:8px;font-size:64px;opacity:.9}
-.promo b{font-size:30px;line-height:1}
-.promo span{font-size:14px;margin-top:4px}
-.p1{background:#16233f}.p2{background:#d9520a}.p3{background:#2a4170}.p4{background:#b8430a}
-section{padding:40px 0 10px}
-.sec-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:18px}
-.sec-head h2{font-size:26px;font-weight:800}
-.sec-head a{color:var(--red);font-weight:600}
-.cats{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:14px}
-.cat{text-align:center;font-weight:600;font-size:14px}
-.cat .circle{width:100%;max-width:130px;aspect-ratio:1;border-radius:50%;margin:0 auto 8px;display:grid;place-items:center;font-size:48px;background:var(--soft);border:3px solid transparent;transition:.2s}
-.cat:hover .circle,.cat.on .circle{border-color:var(--red);transform:scale(1.04)}
-.cat.on{color:var(--red)}
-.giftbar{background:var(--cream);border-radius:18px;padding:34px;display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:10px}
-.giftbar h2{grid-column:1/-1;font-size:28px;font-weight:800}
-.gift{background:#fff;border-radius:14px;padding:22px 14px;text-align:center;font-weight:700;transition:.2s}
-.gift:hover{box-shadow:0 8px 20px rgba(0,0,0,.1);transform:translateY(-3px)}
-.gift .em{font-size:44px;display:block}.gift small{color:var(--red);font-weight:700;font-size:13px}
-.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
-.tab{background:var(--soft);padding:9px 18px;border-radius:999px;font-weight:600;font-size:14px}
-.tab.on{background:var(--ink);color:#fff}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:18px}
-.card{display:flex;flex-direction:column;position:relative}
-.card .img{aspect-ratio:1;border-radius:12px;display:grid;place-items:center;font-size:80px;position:relative;overflow:hidden;cursor:pointer}
-.card .img img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.tag{position:absolute;left:8px;top:8px;background:var(--red);color:#fff;font-size:12px;font-weight:700;padding:3px 9px;border-radius:6px;z-index:2}
-.card h3{font-size:14px;font-weight:500;margin:10px 0 4px;min-height:40px}
-.price{font-size:18px;font-weight:800}
-.price s{font-size:13px;color:var(--grey);font-weight:400;margin-left:6px}
-.price em{font-style:normal;color:var(--red);font-size:13px;font-weight:700;margin-left:6px}
-.stars{color:#f5a623;font-size:13px;margin:2px 0 8px}.stars span{color:var(--grey)}
-.add{margin-top:auto;background:#fff;border:1.5px solid var(--ink);border-radius:999px;padding:10px;font-weight:700;transition:.15s}
-.add:hover{background:var(--ink);color:#fff}
-.empty{padding:40px;text-align:center;color:var(--grey);grid-column:1/-1}
-.trust{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:40px;background:var(--soft);border-radius:18px;padding:30px}
-.trust div{text-align:center;font-size:14px;color:var(--grey)}
-.trust b{display:block;color:var(--ink);font-size:16px;margin-top:6px}
-.trust .em{font-size:34px}
-.reviews{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
-.rev{border:1px solid var(--line);border-radius:14px;padding:20px;font-size:14px}
-.rev .stars{font-size:15px}.rev p{margin:8px 0 10px}.rev small{color:var(--grey)}
-.faq details{border-bottom:1px solid var(--line);padding:14px 0}
-.faq summary{font-weight:700;cursor:pointer}
-.faq p{color:var(--grey);margin-top:8px;font-size:14px}
-.signup{background:var(--red);color:#fff;border-radius:18px;padding:36px;text-align:center;margin-top:40px}
-.signup h2{font-size:28px}.signup form{display:flex;gap:8px;max-width:460px;margin:16px auto 0}
-.signup input{flex:1;border:0;border-radius:999px;padding:13px 18px;font-size:15px;min-width:0}
-.signup button{background:var(--ink);color:#fff;border-radius:999px;padding:0 24px;font-weight:700}
-footer{background:var(--ink);color:#ccc;margin-top:50px;padding:40px 0 20px;font-size:14px}
-.fcols{display:grid;grid-template-columns:repeat(4,1fr);gap:24px}
-footer h4{color:#fff;margin-bottom:10px}footer li{list-style:none;margin:6px 0}footer a:hover{color:#fff}
-.copy{border-top:1px solid #444;margin-top:26px;padding-top:16px;text-align:center;font-size:12px}
-.shade{position:fixed;inset:0;background:rgba(0,0,0,.45);opacity:0;pointer-events:none;transition:.25s;z-index:90}
-.shade.on{opacity:1;pointer-events:auto}
-.drawer{position:fixed;top:0;right:0;height:100%;width:min(400px,100%);background:#fff;z-index:100;transform:translateX(100%);transition:.3s;display:flex;flex-direction:column}
-.drawer.on{transform:none}
-.drawer header{position:static;padding:18px 20px;display:flex;justify-content:space-between;align-items:center}
-.drawer h2{font-size:20px}.x{background:none;font-size:26px;line-height:1}
-.items{flex:1;overflow:auto;padding:10px 20px}
-.item{display:flex;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
-.item .th{width:56px;height:56px;border-radius:8px;display:grid;place-items:center;font-size:30px;flex:none}
-.item div:nth-child(2){flex:1;font-size:14px}
-.qty{display:flex;align-items:center;gap:8px;margin-top:6px}
-.qty button{width:26px;height:26px;border-radius:50%;background:var(--soft);font-weight:700}
-.foot{padding:20px;border-top:1px solid var(--line)}
-.foot .tot{display:flex;justify-content:space-between;font-weight:800;font-size:18px;margin-bottom:12px}
-.foot .btn{width:100%;text-align:center}
-.foot small{display:block;margin-top:8px;color:var(--grey);text-align:center}
-.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,100px);background:var(--ink);color:#fff;padding:12px 22px;border-radius:999px;z-index:120;transition:.3s;font-weight:600}
-.toast.on{transform:translate(-50%,0)}
-.modal{position:fixed;inset:0;z-index:110;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(0,0,0,.5)}.modal.on{display:flex}
-.mbox{background:#fff;border-radius:16px;max-width:960px;width:100%;max-height:92vh;overflow:auto;display:grid;grid-template-columns:1fr 1fr;gap:26px;padding:26px;position:relative}
-.mx{position:absolute;right:14px;top:8px;z-index:3;background:#fff;border-radius:50%;width:34px;height:34px}
-.gal .main{aspect-ratio:1;border-radius:12px;overflow:hidden;background:var(--soft)}.gal .main img{width:100%;height:100%;object-fit:cover;display:block}
-.thumbs{display:flex;gap:8px;margin-top:10px;overflow-x:auto}.thumbs button{flex:none;width:58px;height:58px;border-radius:8px;overflow:hidden;padding:0;border:2px solid transparent;background:var(--soft)}
-.thumbs button.on{border-color:var(--red)}.thumbs img{width:100%;height:100%;object-fit:cover;display:block}
-#minfo h2{font-size:22px;line-height:1.25;margin:4px 30px 8px 0}#minfo p{color:var(--grey);margin:12px 0}
-#minfo ul{margin:0 0 14px 18px;font-size:14px}#minfo li{margin:5px 0}
-#minfo table{width:100%;font-size:14px;border-collapse:collapse;margin-bottom:16px}#minfo td{padding:7px 0;border-bottom:1px solid var(--line)}#minfo td:first-child{color:var(--grey);width:42%}
-#minfo .btn{width:100%;text-align:center}
-@media(max-width:760px){.mbox{grid-template-columns:1fr;padding:18px}}
-@media(max-width:900px){.promos,.giftbar,.trust,.fcols{grid-template-columns:repeat(2,1fr)}.reviews{grid-template-columns:1fr}.nav-link{display:none}}
-@media(max-width:520px){.logo span{display:none}.grid{grid-template-columns:repeat(2,1fr);gap:12px}.giftbar{padding:20px}}
-@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
-</style>
+<link rel="stylesheet" href="style.css">
 </head>
 <body>
 <div class="topbar">🚚 Free shipping on orders over $35 &nbsp;|&nbsp; 30-day easy returns</div>
@@ -241,37 +118,10 @@ footer h4{color:#fff;margin-bottom:10px}footer li{list-style:none;margin:6px 0}f
     <small>Checkout will connect to PayPal in the next step.</small>
   </div>
 </aside>
-<div class="modal" id="modal" onclick="if(event.target===this)closeP()"><div class="mbox" role="dialog" aria-modal="true" aria-label="Product details"><button class="x mx" onclick="closeP()" aria-label="Close">×</button><div class="gal"><div class="main"><img id="mimg" alt=""></div><div class="thumbs" id="thumbs"></div></div><div id="minfo"></div></div></div>
 <div class="toast" id="toast"></div>
 
+<script src="products.js"></script>
 <script>
-/* ===== EDIT YOUR PRODUCTS HERE =====
-   img: paste a product image URL (or leave "" to show the emoji). */
-const PRODUCTS=[
- {id:101,name:"Cordless Glass Tulip Table Lamp, Rechargeable Touch Dimmer, Brass Arch Handle",cat:"Lamps",price:57.50,was:115,rating:4.7,n:312,emoji:"💡",bg:"#fff8e1",tag:"50% off",
-  imgs:["images/lamp-8.jpg","images/lamp-6.jpg","images/lamp-7.jpg","images/lamp-1.jpg","images/lamp-2.jpg","images/lamp-3.jpg","images/lamp-4.jpg","images/lamp-5.jpg"],
-  desc:"A rechargeable table lamp with a green tulip-shaped glass shade and a brass base. It has no cord, so you can carry it by the arched handle from the bedside to the sofa to a shelf, and it works as an emergency light during a power cut.",
-  bullets:["Cordless: the built-in 5200mAh battery runs up to 120 hours on low, or about 33 hours at full brightness","Full charge in about 4 hours with the included Type-C cable","Touch panel on the base with smooth dimming, no fixed steps","Three light colors: warm 3000K, neutral 4500K and cool 6000K","Non-slip base keeps it steady, even on uneven surfaces","Brass base and glass shade, a good fit for a bedroom, living room, office or entryway","Makes an easy gift for housewarmings, birthdays and weddings","Not waterproof. Uses a 5V low-voltage bulb only, never connect it to 110V mains"],
-  specs:[["Height","11.81 in"],["Base diameter","4.72 in"],["Width with arm","7.09 in"],["Weight","3.32 lb"],["Bulb","LED, 3W, 5V"],["Battery","5200mAh"],["Charging","USB Type-C, about 4 hours"],["Materials","Brass base, glass shade"]]},
- {id:102,name:"Ceramic Donut Vase Set of 2, Interlocking Boho Vases, Matte Milky White",cat:"Home",price:60.80,was:76,rating:4.8,n:186,emoji:"🏺",bg:"#efebe9",tag:"20% off",
-  imgs:["images/vase-1.jpg","images/vase-2.jpg","images/vase-3.jpg","images/vase-4.jpg"],
-  desc:"Two handmade ceramic vases in matte milky white, shaped like a pair of figures leaning into each other with an open hollow between them. They look like a sculpture on their own and hold dried pampas grass, reeds or fresh flowers.",
-  bullets:["Set of 2 vases: a taller one and a shorter one, either of which can stand alone","High-fired ceramic with vertical lines and a frosted texture on the body","Smooth, polished bottoms sit firmly and will not scratch your table","Matte hand-painted finish that suits boho, modern and Nordic interiors","Great for coffee tables, bookshelves, mantels, dining tables and entryway consoles","Flowers and grass shown in the photos are not included"],
-  specs:[["Taller vase","6.3 in wide x 8 in high, 1.3 in neck"],["Shorter vase","5.4 in wide x 7 in high, 0.9 in neck"],["Set together","12.7 x 6.3 x 8.4 in"],["Weight","1.9 lb"],["Material","Ceramic, fired at 1300°C"],["Color","Milky white, matte"]]},
- {id:1,name:"Wireless Bluetooth Earbuds with Charging Case",cat:"Electronics",price:19.99,was:34.99,rating:4.5,n:1240,emoji:"🎧",bg:"#e3f2fd",img:"",tag:"Deal"},
- {id:2,name:"Portable Mini Blender, USB Rechargeable",cat:"Kitchen",price:24.99,was:39.99,rating:4.4,n:860,emoji:"🥤",bg:"#fff3e0",img:"",tag:"Top rated"},
- {id:3,name:"Plush Fleece Throw Blanket, 50x60 in",cat:"Home",price:16.49,was:29.99,rating:4.7,n:3120,emoji:"🛋️",bg:"#fce4ec",img:"",tag:"Deal"},
- {id:4,name:"Vitamin C Glow Face Serum, 1 oz",cat:"Beauty",price:12.99,was:22.0,rating:4.3,n:540,emoji:"🧴",bg:"#f3e5f5",img:""},
- {id:5,name:"Building Blocks Set, 500 Pieces",cat:"Toys",price:21.99,was:32.99,rating:4.8,n:2010,emoji:"🧩",bg:"#fff9c4",img:"",tag:"Gift pick"},
- {id:6,name:"LED Desk Lamp with USB Charging Port",cat:"Lamps",price:22.99,was:36.99,rating:4.6,n:970,emoji:"💡",bg:"#e8f5e9",img:""},
- {id:7,name:"Non-Stick Frying Pan Set, 3 Piece",cat:"Kitchen",price:34.99,was:59.99,rating:4.5,n:1480,emoji:"🍳",bg:"#ffebee",img:"",tag:"Deal"},
- {id:8,name:"Fast Charging Cable 3-Pack, 6 ft",cat:"Electronics",price:9.99,was:17.99,rating:4.6,n:5200,emoji:"🔌",bg:"#e0f7fa",img:"",tag:"Top rated"},
- {id:9,name:"Plush Teddy Bear, 14 in",cat:"Toys",price:14.99,was:24.99,rating:4.9,n:760,emoji:"🧸",bg:"#efebe9",img:"",tag:"Gift pick"},
- {id:10,name:"Matte Lipstick Set, 6 Colors",cat:"Beauty",price:15.99,was:26.99,rating:4.4,n:690,emoji:"💄",bg:"#fce4ec",img:""},
- {id:11,name:"Scented Soy Candle, Cozy Cabin",cat:"Home",price:11.99,was:19.99,rating:4.7,n:1830,emoji:"🕯️",bg:"#fff8e1",img:""},
-  {id:12,name:"Stainless Steel Insulated Water Bottle, 24 oz",cat:"Kitchen",price:17.99,was:27.99,rating:4.8,n:4100,emoji:"🧊",bg:"#e1f5fe",img:"",tag:"Top rated"}
-];
-const CATS=[["All","🛍️"],["Electronics","🎧"],["Home","🛋️"],["Kitchen","🍳"],["Lamps","💡"],["Beauty","💄"],["Toys","🧸"]];
 let cat="All",cart=JSON.parse(JSON.stringify([]));
 const $=id=>document.getElementById(id),money=n=>"$"+n.toFixed(2);
 
@@ -287,7 +137,7 @@ function render(){
   $("grid").innerHTML=list.length?list.map(p=>{
     const off=Math.round((1-p.price/p.was)*100);
     return `<article class="card">
-      <div class="img" style="background:${p.bg}" onclick="openP(${p.id})">${p.tag?`<span class="tag">${p.tag}</span>`:""}${(p.imgs?p.imgs[0]:p.img)?`<img src="${p.imgs?p.imgs[0]:p.img}" alt="${p.name}" loading="lazy">`:p.emoji}</div>
+      <div class="img" style="background:${p.bg}" onclick="openP(${p.id})">${p.tag?`<span class="tag">${p.tag}</span>`:""}${p.emoji}${(p.imgs?p.imgs[0]:p.img)?`<img src="${p.imgs?p.imgs[0]:p.img}" alt="${p.name}" loading="lazy" onerror="this.remove()">`:""}</div>
       <h3 style="cursor:pointer" onclick="openP(${p.id})">${p.name}</h3>
       <div class="price">${money(p.price)}<s>${money(p.was)}</s><em>${off}% off</em></div>
       <div class="stars">${stars(p.rating)} <span>(${p.n.toLocaleString()})</span></div>
@@ -297,20 +147,7 @@ function render(){
 function pick(c){cat=c;$("q").value="";render()}
 $("q").addEventListener("input",render);
 
-function openP(id){
-  const p=PRODUCTS.find(x=>x.id===id),im=p.imgs||(p.img?[p.img]:[]),off=Math.round((1-p.price/p.was)*100);
-  const set=i=>{$("mimg").src=im[i];$("mimg").alt=p.name;[...$("thumbs").children].forEach((b,j)=>b.classList.toggle("on",j===i))};
-  $("mimg").parentNode.style.display=im.length?"":"none";
-  $("thumbs").innerHTML=im.length>1?im.map((u,i)=>`<button aria-label="Photo ${i+1}"><img src="${u}" alt=""></button>`).join(""):"";
-  [...$("thumbs").children].forEach((b,i)=>b.onclick=()=>set(i));
-  if(im.length)set(0);
-  $("minfo").innerHTML=`<h2>${p.name}</h2><div class="price">${money(p.price)}<s>${money(p.was)}</s><em>${off}% off</em></div><div class="stars">${stars(p.rating)} <span>(${p.n.toLocaleString()})</span></div>
-   ${p.desc?`<p>${p.desc}</p>`:""}${p.bullets?`<ul>${p.bullets.map(b=>`<li>${b}</li>`).join("")}</ul>`:""}
-   ${p.specs&&p.specs.length?`<table>${p.specs.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join("")}</table>`:""}
-   <button class="btn red" onclick="add(${p.id});closeP()">Add to cart</button>`;
-  $("modal").classList.add("on");
-}
-function closeP(){$("modal").classList.remove("on")}
+function openP(id){location.href="product.html?id="+id}
 function add(id){const i=cart.find(x=>x.id===id);i?i.q++:cart.push({id,q:1});saveCart();toast("Added to cart")}
 function chg(id,d){const i=cart.find(x=>x.id===id);i.q+=d;if(i.q<=0)cart=cart.filter(x=>x.id!==id);saveCart();drawCart()}
 function saveCart(){try{localStorage.setItem("svcart",JSON.stringify(cart))}catch(e){}$("cnt").textContent=cart.reduce((a,b)=>a+b.q,0)}
@@ -334,8 +171,9 @@ function tick(){
   for(const k in v)$(k).innerHTML=String(v[k]).padStart(2,"0")+`<em>${L[k]}</em>`;
 }
 try{cart=JSON.parse(localStorage.getItem("svcart"))||[]}catch(e){cart=[]}
+const _p=new URLSearchParams(location.search);if(_p.get("q"))$("q").value=_p.get("q");if(_p.get("cat"))cat=_p.get("cat");
 saveCart();render();tick();setInterval(tick,1000);
-document.addEventListener("keydown",e=>{if(e.key==="Escape"){closeCart();closeP()}});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closeCart()});
 </script>
 </body>
 </html>
