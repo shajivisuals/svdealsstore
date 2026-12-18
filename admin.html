@@ -53,15 +53,16 @@ async function api(path,opt={}){
  if(S.exp-Date.now()<60000&&!(await refresh())){logout();throw 0}
  const r=await fetch(B+path,{...opt,headers:{apikey:K,Authorization:"Bearer "+S.access,"Content-Type":"application/json",...(opt.headers||{})}});
  if(r.status===401){logout();throw 0}return r}
+function showErr(m){$("stats").innerHTML="";$("bar").innerHTML="";$("tw").innerHTML=`<div class="empty" style="color:#b00020;text-align:left;max-width:640px;margin:0 auto"><b>Could not load orders</b><br><br>${esc(m)}<br><br><span style="color:#667">Send a screenshot of this message to get it fixed.</span></div>`}
 async function load(quiet){
  try{const r=await api("/rest/v1/orders?select=*&order=created_at.desc&limit=1000");const d=await r.json();
- if(!r.ok){toast("Could not load orders");return}
+ if(!r.ok||!Array.isArray(d)){showErr("Status "+r.status+": "+(d&&(d.message||d.error||JSON.stringify(d))));return}
  const before=orders.filter(o=>o.status==="New").length;orders=d;render();
- const now=orders.filter(o=>o.status==="New").length;if(quiet&&now>before)toast("New order received!")}catch(e){}}
+ const now=orders.filter(o=>o.status==="New").length;if(quiet&&now>before)toast("New order received!")}catch(e){if(e)showErr("Error: "+(e.message||e))}}
 function start(){shell();load();clearInterval(timer);timer=setInterval(()=>load(true),45000)}
 function shell(){
  $("app").innerHTML=`<div class="top"><img src="logo.png" alt=""><h1>Orders dashboard</h1><button class="b g" onclick="load()">Refresh</button><button class="b g" onclick="csv()">Export CSV</button><button class="b" onclick="logout()">Log out</button></div>
- <div class="wrap"><div class="stats" id="stats"></div><div class="bar" id="bar"></div><div class="tw" id="tw"></div></div>`}
+ <div class="wrap"><div class="stats" id="stats"></div><div class="bar" id="bar"></div><div class="tw" id="tw"><div class="empty">Loading orders...</div></div></div>`}
 function render(){
  const paid=orders.filter(o=>o.payment_status==="Paid"),rev=paid.reduce((a,o)=>a+Number(o.total),0);
  const nw=orders.filter(o=>o.status==="New").length,toShip=orders.filter(o=>o.status==="Ordered on Amazon").length;
