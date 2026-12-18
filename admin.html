@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex"><title>Orders | SvDealsStore admin</title>
+<style>
+:root{--navy:#16233f;--org:#d9520a;--line:#e3e3e3;--soft:#f5f6f8;--grey:#667}
+*{box-sizing:border-box;margin:0;padding:0}body{font-family:"Helvetica Neue",Arial,sans-serif;background:var(--soft);color:#222;font-size:14px}
+button{font:inherit;cursor:pointer;border:0}:focus-visible{outline:3px solid #1a73e8;outline-offset:2px}
+.top{background:#fff;border-bottom:1px solid var(--line);padding:10px 20px;display:flex;align-items:center;gap:14px;position:sticky;top:0;z-index:5}
+.top img{height:38px}.top h1{font-size:17px;flex:1}.b{background:var(--navy);color:#fff;border-radius:8px;padding:9px 14px;font-weight:600}.b.o{background:var(--org)}.b.g{background:#fff;color:var(--navy);border:1.5px solid var(--navy)}
+.wrap{max-width:1250px;margin:0 auto;padding:18px}
+.login{max-width:360px;margin:12vh auto;background:#fff;border-radius:14px;padding:28px;box-shadow:0 6px 24px rgba(0,0,0,.08)}
+.login h1{font-size:20px;margin-bottom:14px}.login input,.in{width:100%;border:1.5px solid #cfd3da;border-radius:8px;padding:11px;font:inherit;margin-bottom:10px;background:#fff}.login .b{width:100%}
+.err{color:#b00020;margin-bottom:8px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
+.st{background:#fff;border-radius:12px;padding:16px}.st small{color:var(--grey)}.st b{display:block;font-size:26px;margin-top:4px}
+.bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;align-items:center}
+.tab{background:#fff;border:1.5px solid var(--line);border-radius:999px;padding:7px 14px;font-weight:600}.tab.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+.bar .in{width:240px;margin:0}
+.tw{background:#fff;border-radius:12px;overflow:auto}table{width:100%;border-collapse:collapse;min-width:860px}
+th{text-align:left;font-size:12px;color:var(--grey);padding:12px;border-bottom:1px solid var(--line);white-space:nowrap}td{padding:12px;border-bottom:1px solid #eee;vertical-align:middle}
+tr.new td:first-child{border-left:4px solid var(--org)}tr:hover td{background:#fafbfc}
+.pill{display:inline-block;border-radius:999px;padding:3px 10px;font-size:12px;font-weight:700;white-space:nowrap}
+.paid{background:#e6f4ea;color:#1b5e20}.wait{background:#fff4e0;color:#8a5200}.test{background:#eee;color:#555}
+select.sel{border:1.5px solid #cfd3da;border-radius:8px;padding:7px;font:inherit;background:#fff}
+.sh{position:fixed;inset:0;background:rgba(0,0,0,.4);display:none;z-index:20}.sh.on{display:block}
+.dr{position:fixed;top:0;right:0;height:100%;width:min(520px,100%);background:#fff;z-index:30;transform:translateX(100%);transition:.25s;overflow:auto;padding:22px}.dr.on{transform:none}
+.dr h2{font-size:20px}.dr h3{font-size:13px;color:var(--grey);margin:18px 0 6px}.dr pre{white-space:pre-wrap;font:inherit;background:var(--soft);border-radius:8px;padding:10px}
+.dr label{display:block;font-weight:600;margin:10px 0 4px}.x{float:right;background:none;font-size:26px}
+.gr{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.empty{padding:40px;text-align:center;color:var(--grey)}
+.toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,90px);background:var(--navy);color:#fff;padding:11px 20px;border-radius:999px;transition:.3s;z-index:40}.toast.on{transform:translate(-50%,0)}
+@media(max-width:760px){.stats{grid-template-columns:repeat(2,1fr)}}
+</style></head><body>
+<div id="app"></div><div class="sh" id="sh" onclick="closeD()"></div><aside class="dr" id="dr" aria-label="Order details"></aside><div class="toast" id="toast"></div>
+<script src="config.js"></script>
+<script>
+const $=i=>document.getElementById(i),money=n=>"$"+Number(n||0).toFixed(2);
+const B=CONFIG.SUPABASE_URL,K=CONFIG.SUPABASE_ANON_KEY,STAT=["New","Ordered on Amazon","Shipped","Delivered","Cancelled","Refunded"];
+let S=null;try{S=JSON.parse(localStorage.getItem("svadmin"))}catch(e){}
+let orders=[],filter="All",q="",timer;
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function toast(m){const t=$("toast");t.textContent=m;t.classList.add("on");clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove("on"),1800)}
+function loginView(msg){
+ $("app").innerHTML=`<form class="login" onsubmit="login(event)"><img src="logo.png" alt="SvDealsStore" style="height:46px;margin-bottom:12px"><h1>Orders dashboard</h1>${!B?'<p class="err">Supabase is not connected. Fill SUPABASE_URL and SUPABASE_ANON_KEY in config.js.</p>':""}${msg?`<p class="err">${msg}</p>`:""}
+ <input id="em" type="email" placeholder="Email" required autocomplete="username"><input id="pw" type="password" placeholder="Password" required autocomplete="current-password"><button class="b o">Log in</button></form>`}
+function setSession(d){S={access:d.access_token,refresh:d.refresh_token,exp:Date.now()+d.expires_in*1000};localStorage.setItem("svadmin",JSON.stringify(S))}
+async function login(e){e.preventDefault();
+ try{const r=await fetch(B+"/auth/v1/token?grant_type=password",{method:"POST",headers:{apikey:K,"Content-Type":"application/json"},body:JSON.stringify({email:$("em").value.trim(),password:$("pw").value})});
+ const d=await r.json();if(!r.ok)return loginView("Wrong email or password.");setSession(d);start()}catch(x){loginView("Could not connect. Check your internet and config.js.")}}
+async function refresh(){try{const r=await fetch(B+"/auth/v1/token?grant_type=refresh_token",{method:"POST",headers:{apikey:K,"Content-Type":"application/json"},body:JSON.stringify({refresh_token:S.refresh})});if(!r.ok)return false;setSession(await r.json());return true}catch(e){return false}}
+function logout(){localStorage.removeItem("svadmin");S=null;clearInterval(timer);loginView()}
+async function api(path,opt={}){
+ if(S.exp-Date.now()<60000&&!(await refresh())){logout();throw 0}
+ const r=await fetch(B+path,{...opt,headers:{apikey:K,Authorization:"Bearer "+S.access,"Content-Type":"application/json",...(opt.headers||{})}});
+ if(r.status===401){logout();throw 0}return r}
+async function load(quiet){
+ try{const r=await api("/rest/v1/orders?select=*&order=created_at.desc&limit=1000");const d=await r.json();
+ if(!r.ok){toast("Could not load orders");return}
+ const before=orders.filter(o=>o.status==="New").length;orders=d;render();
+ const now=orders.filter(o=>o.status==="New").length;if(quiet&&now>before)toast("New order received!")}catch(e){}}
+function start(){shell();load();clearInterval(timer);timer=setInterval(()=>load(true),45000)}
+function shell(){
+ $("app").innerHTML=`<div class="top"><img src="logo.png" alt=""><h1>Orders dashboard</h1><button class="b g" onclick="load()">Refresh</button><button class="b g" onclick="csv()">Export CSV</button><button class="b" onclick="logout()">Log out</button></div>
+ <div class="wrap"><div class="stats" id="stats"></div><div class="bar" id="bar"></div><div class="tw" id="tw"></div></div>`}
+function render(){
+ const paid=orders.filter(o=>o.payment_status==="Paid"),rev=paid.reduce((a,o)=>a+Number(o.total),0);
+ const nw=orders.filter(o=>o.status==="New").length,toShip=orders.filter(o=>o.status==="Ordered on Amazon").length;
+ document.title=(nw?`(${nw}) `:"")+"Orders | SvDealsStore admin";
+ $("stats").innerHTML=`<div class="st"><small>Total orders</small><b>${orders.length}</b></div><div class="st"><small>New, need action</small><b style="color:var(--org)">${nw}</b></div><div class="st"><small>Ordered, waiting to ship</small><b>${toShip}</b></div><div class="st"><small>Paid revenue</small><b>${money(rev)}</b></div>`;
+ $("bar").innerHTML=["All",...STAT].map(s=>`<button class="tab ${s===filter?"on":""}" onclick="filter='${s}';render()">${s}${s==="All"?"":" ("+orders.filter(o=>o.status===s).length+")"}</button>`).join("")+`<input class="in" placeholder="Search name, email, order ID" value="${esc(q)}" oninput="q=this.value;list()" style="margin-left:auto">`;
+ list()}
+function pay(o){const c=o.payment_status==="Paid"?"paid":o.payment_status==="Awaiting payment"?"wait":"test";return `<span class="pill ${c}">${esc(o.payment_method)}: ${esc(o.payment_status)}</span>`}
+function list(){
+ const t=q.toLowerCase(),L=orders.filter(o=>(filter==="All"||o.status===filter)&&(!t||[o.id,o.name,o.email].join(" ").toLowerCase().includes(t)));
+ $("tw").innerHTML=L.length?`<table><thead><tr><th>Order</th><th>Date</th><th>Customer</th><th>Items</th><th>Total</th><th>Payment</th><th>Status</th><th></th></tr></thead><tbody>${L.map(o=>`<tr class="${o.status==="New"?"new":""}"><td><b>${esc(o.id)}</b></td><td>${new Date(o.created_at).toLocaleString([],{dateStyle:"medium",timeStyle:"short"})}</td><td>${esc(o.name)}<br><small style="color:var(--grey)">${esc(o.city)}, ${esc(o.state)}</small></td><td>${(o.items||[]).map(i=>i.qty+" x "+esc(i.name).slice(0,34)).join("<br>")}</td><td><b>${money(o.total)}</b></td><td>${pay(o)}</td><td><select class="sel" onchange="setStatus('${o.id}',this.value)">${STAT.map(s=>`<option ${s===o.status?"selected":""}>${s}</option>`).join("")}</select></td><td><button class="b" onclick="openD('${o.id}')">Open</button></td></tr>`).join("")}</tbody></table>`:`<div class="empty">${orders.length?"No orders match.":"No orders yet. New orders appear here automatically."}</div>`}
+async function patch(id,body){const r=await api("/rest/v1/orders?id=eq."+encodeURIComponent(id),{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify(body)});if(r.ok){Object.assign(orders.find(o=>o.id===id),body);return true}toast("Could not save");return false}
+async function setStatus(id,v){if(await patch(id,{status:v})){toast("Status updated");render()}else load()}
+function openD(id){const o=orders.find(x=>x.id===id);
+ $("dr").innerHTML=`<button class="x" onclick="closeD()" aria-label="Close">×</button><h2>${esc(o.id)}</h2><p style="color:var(--grey)">${new Date(o.created_at).toLocaleString()}</p><div style="margin-top:8px">${pay(o)}</div>
+ <h3>CUSTOMER</h3><p><b>${esc(o.name)}</b><br><a href="mailto:${esc(o.email)}">${esc(o.email)}</a><br>${esc(o.phone)}</p>
+ <h3>SHIP TO</h3><pre id="addr">${esc(o.name)}\n${esc(o.address)}\n${esc(o.city)}, ${esc(o.state)} ${esc(o.zip)}\n${esc(o.country)}\nPhone: ${esc(o.phone)}</pre>
+ <div class="gr"><button class="b g" onclick="copyA()">Copy address</button><button class="b g" onclick="mail('${o.id}')">Email customer</button></div>
+ <h3>ITEMS</h3><pre>${esc(o.items_text)}</pre><p>Subtotal ${money(o.subtotal)} | Shipping ${money(o.shipping)} | <b>Total ${money(o.total)}</b></p>
+ ${o.paypal_id?`<p style="margin-top:6px">PayPal ID: <b>${esc(o.paypal_id)}</b></p>`:""}${o.notes?`<h3>CUSTOMER NOTE</h3><pre>${esc(o.notes)}</pre>`:""}
+ <h3>YOUR TRACKING</h3><label>Status</label><select class="in" id="d_s">${STAT.map(s=>`<option ${s===o.status?"selected":""}>${s}</option>`).join("")}</select>
+ <label>Payment status</label><select class="in" id="d_p">${["Paid","Awaiting payment","Test - not paid","Refunded"].map(s=>`<option ${s===o.payment_status?"selected":""}>${s}</option>`).join("")}</select>
+ <label>Amazon order number</label><input class="in" id="d_a" value="${esc(o.amazon_order)}"><label>Tracking number</label><input class="in" id="d_t" value="${esc(o.tracking)}"><label>Private notes</label><textarea class="in" id="d_n" rows="3">${esc(o.admin_notes)}</textarea>
+ <button class="b o" onclick="saveD('${o.id}')" style="width:100%">Save changes</button>`;
+ $("dr").classList.add("on");$("sh").classList.add("on")}
+function closeD(){$("dr").classList.remove("on");$("sh").classList.remove("on")}
+async function saveD(id){if(await patch(id,{status:$("d_s").value,payment_status:$("d_p").value,amazon_order:$("d_a").value.trim(),tracking:$("d_t").value.trim(),admin_notes:$("d_n").value.trim()})){toast("Saved");render()}}
+function copyA(){navigator.clipboard.writeText($("addr").textContent).then(()=>toast("Address copied"))}
+function mail(id){const o=orders.find(x=>x.id===id);const sub=encodeURIComponent("Your SvDealsStore order "+o.id);const body=encodeURIComponent("Hi "+o.name.split(" ")[0]+",\n\n"+(o.tracking?"Your order has shipped. Tracking number: "+o.tracking+"\n\n":"")+"Thank you for shopping with SvDealsStore.");location.href=`mailto:${o.email}?subject=${sub}&body=${body}`}
+function csv(){const h=["id","created_at","name","email","phone","address","city","state","zip","country","items_text","subtotal","shipping","total","payment_method","payment_status","status","amazon_order","tracking"];
+ const c=[h.join(",")].concat(orders.map(o=>h.map(k=>'"'+String(o[k]??"").replace(/"/g,'""')+'"').join(",")));
+ const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([c.join("\n")],{type:"text/csv"}));a.download="orders.csv";a.click()}
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closeD()});
+S&&B?start():loginView();
+</script></body></html>

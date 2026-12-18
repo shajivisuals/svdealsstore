@@ -115,7 +115,7 @@
   <div class="foot">
     <div class="tot"><span>Subtotal</span><span id="sub">$0.00</span></div>
     <button class="btn red" onclick="checkout()">Checkout</button>
-    <small>Checkout will connect to PayPal in the next step.</small>
+    <small>Shipping and payment on the next page.</small>
   </div>
 </aside>
 <div class="toast" id="toast"></div>
@@ -159,7 +159,7 @@ function drawCart(){
 }
 function openCart(){drawCart();$("drawer").classList.add("on");$("shade").classList.add("on")}
 function closeCart(){$("drawer").classList.remove("on");$("shade").classList.remove("on")}
-function checkout(){cart.length?toast("Checkout comes in the next step"):toast("Your cart is empty")}
+function checkout(){cart.length?location.href="checkout.html":toast("Your cart is empty")}
 function toast(m){const t=$("toast");t.textContent=m;t.classList.add("on");clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove("on"),1800)}
 
 /* Countdown: ends 8 days from the first visit, resets when it runs out */
