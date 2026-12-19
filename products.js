@@ -1,6 +1,11 @@
 /* ===== EDIT YOUR PRODUCTS HERE =====
    img: paste a product image URL (or leave "" to show the emoji). */
 const PRODUCTS=[
+ {id:107,name:"KitchenAid Fresh Prep Slicer and Shredder Attachment (KSMVSA) for Stand Mixers, 3 Blades",cat:"Kitchen",price:69.00,was:92,emoji:"🥕",bg:"#fdecea",tag:"25% off",
+  imgs:["images/slicer-1.jpg","images/slicer-2.jpg","images/slicer-3.jpg","images/slicer-4.jpg","images/slicer-5.jpg"],
+  desc:"A genuine KitchenAid attachment that turns your stand mixer into a slicer and shredder. Cheese, carrots, cucumbers, zucchini and cabbage go straight into any bowl, so you only prep as much as you need. The stand mixer is sold separately.",
+  bullets:["Made by KitchenAid, the maker of the stand mixer it attaches to","Fits KitchenAid tilt-head mixers (Mini 3.5 qt, 4.5 and 5 qt) and bowl-lift mixers (5.5, 6 and 7 qt)","Three blades: 3 mm slicing for cucumbers, carrots, celery and zucchini; 4 mm medium shredding for cheese and firm vegetables like carrots; 6 mm coarse shredding for cabbage, potatoes and more","Slice or shred into any size bowl, so you get just the amount you need","2-in-1 food pusher works for both large and small fruits and vegetables, from cucumbers to celery","Attachment and accessories store together in a convenient case","Blades are dishwasher safe on the top rack"],
+  specs:[["Size","8.2 x 8.2 x 6.9 in"],["Weight","1.3 lb"],["Slicing blade","3 mm"],["Medium shredding blade","4 mm"],["Coarse shredding blade","6 mm"],["Materials","Plastic and stainless steel"],["Fits","KitchenAid tilt-head and bowl-lift stand mixers"]]},
  {id:106,name:"Power Strip Tower, 12 Outlets and 4 USB Ports (2 USB-C), 6 ft Cord, Flat Plug, 1800J Surge Protector",cat:"Electronics",price:18.70,was:22,emoji:"🔌",bg:"#e8eaf6",tag:"15% off",
   imgs:["images/strip-1.jpg","images/strip-2.jpg","images/strip-3.jpg","images/strip-4.jpg","images/strip-5.jpg"],
   desc:"One wall socket turned into 16 connections. This slim power tower gives you 12 AC outlets plus USB-A and USB-C ports, with a flat plug that sits flush against the wall, so it fits behind a sofa, bed or bookshelf.",

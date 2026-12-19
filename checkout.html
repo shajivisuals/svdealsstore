@@ -49,8 +49,10 @@
    <p class="lock">🔒 We never see or store your card details.</p>
   </form>
   <aside class="sum"><h2 style="margin-top:0">Order summary</h2><div id="lines"></div>
+   <div id="cpnbox" style="display:none;margin:14px 0"><div style="display:flex;gap:8px"><input id="cpn" placeholder="Discount code" aria-label="Discount code" autocomplete="off" style="flex:1;min-width:0;border:1.5px solid #cfcfcf;border-radius:10px;padding:11px;font:inherit;text-transform:uppercase"><button type="button" class="btn" id="cpnbtn" style="padding:0 18px" onclick="applyCoupon()">Apply</button></div><div id="cmsg" style="font-size:13px;margin-top:6px"></div></div>
    <div class="row"><span>Subtotal</span><span id="sub"></span></div>
    <div class="row"><span>Shipping</span><span id="ship"></span></div>
+   <div class="row" id="discRow" style="display:none;color:#1b5e20"><span id="discLbl">Discount</span><span id="discAmt"></span></div>
    <div class="row t"><span>Total</span><span id="tot"></span></div>
    <a href="index.html" style="display:block;margin-top:14px;color:var(--red);font-weight:600">← Continue shopping</a>
   </aside>
@@ -63,7 +65,7 @@ let cart=[];try{cart=JSON.parse(localStorage.getItem("svcart"))||[]}catch(e){}
 const lines=cart.map(i=>({p:PRODUCTS.find(x=>x.id===i.id),q:i.q})).filter(l=>l.p);
 const sub=lines.reduce((a,l)=>a+l.p.price*l.q,0);
 const ship=!sub||sub>=CONFIG.FREE_SHIP_OVER?0:CONFIG.SHIPPING_FLAT;
-const total=Math.round((sub+ship)*100)/100;
+let disc=0,coupon=null;const calcTotal=()=>Math.round((sub+ship-disc)*100)/100;let total=calcTotal();
 const hasPP=!!CONFIG.PAYPAL_CLIENT_ID,hasPO=!!CONFIG.PAYONEER_ENABLED;
 
 if(!lines.length){
@@ -72,6 +74,7 @@ if(!lines.length){
  $("lines").innerHTML=lines.map(l=>{const im=l.p.imgs?l.p.imgs[0]:"";return `<div class="ln"><div class="th" style="background:${l.p.bg}">${l.p.emoji}${im?`<img src="${im}" alt="" onerror="this.remove()">`:""}<b>${l.q}</b></div><div>${l.p.name}</div><b>${money(l.p.price*l.q)}</b></div>`}).join("");
  $("sub").textContent=money(sub);$("ship").textContent=ship?money(ship):"Free";$("tot").textContent=money(total);
  renderPay();
+ if(CONFIG.SUPABASE_URL)$("cpnbox").style.display="";
 }
 function renderPay(){
  const warn=CONFIG.SUPABASE_URL?"":'<div class="note"><b>Test mode:</b> the orders database is not connected yet, so orders are not saved to your dashboard and no money is taken.</div>';
@@ -97,12 +100,31 @@ function renderPay(){
   document.body.appendChild(s);
  }
 }
+function recalc(){
+ total=calcTotal();$("tot").textContent=money(total);
+ $("discRow").style.display=disc>0?"":"none";
+ if(disc>0){$("discLbl").textContent="Discount ("+coupon.code+")";$("discAmt").textContent="-"+money(disc)}
+}
+function cmsg(t,bad){const e=$("cmsg");e.textContent=t;e.style.color=bad?"#b00020":"#1b5e20"}
+async function applyCoupon(){
+ const code=$("cpn").value.trim();if(!code)return;
+ cmsg("Checking...",false);
+ try{
+  const r=await fetch(CONFIG.SUPABASE_URL+"/rest/v1/rpc/check_coupon",{method:"POST",headers:{apikey:CONFIG.SUPABASE_ANON_KEY,Authorization:"Bearer "+CONFIG.SUPABASE_ANON_KEY,"Content-Type":"application/json"},body:JSON.stringify({p_code:code,p_subtotal:+sub.toFixed(2)})});
+  const d=await r.json();
+  if(!r.ok||!d.ok){coupon=null;disc=0;recalc();cmsg((d&&d.message)||"Could not check the code. Please try again.",true);return}
+  coupon=d;disc=d.discount;recalc();
+  cmsg("Code "+d.code+" applied. You save "+money(disc)+".",false);
+  $("cpn").disabled=true;$("cpnbtn").textContent="Remove";$("cpnbtn").onclick=removeCoupon;
+ }catch(e){cmsg("Could not check the code. Please try again.",true)}
+}
+function removeCoupon(){coupon=null;disc=0;recalc();cmsg("",false);$("cpn").disabled=false;$("cpn").value="";$("cpnbtn").textContent="Apply";$("cpnbtn").onclick=applyCoupon}
 function build(method,pstatus,pid){
  const v=i=>$(i).value.trim();
  return {id:"SV-"+Date.now().toString(36).toUpperCase().slice(-6),name:v("name"),email:v("email"),phone:v("phone"),
   address:v("addr")+(v("addr2")?", "+v("addr2"):""),city:v("city"),state:v("state"),zip:v("zip"),country:$("country").value,notes:v("notes"),
   items:lines.map(l=>({id:l.p.id,name:l.p.name,qty:l.q,price:l.p.price})),items_text:lines.map(l=>l.q+" x "+l.p.name+" ($"+l.p.price.toFixed(2)+")").join("\n"),
-  subtotal:+sub.toFixed(2),shipping:+ship.toFixed(2),total,payment_method:method,payment_status:pstatus,paypal_id:pid,status:"New"};
+  subtotal:+sub.toFixed(2),shipping:+ship.toFixed(2),discount:disc,coupon_code:coupon?coupon.code:null,total,payment_method:method,payment_status:pstatus,paypal_id:pid,status:"New"};
 }
 async function save(o){
  try{let a=JSON.parse(localStorage.getItem("svorders")||"[]");a.push(o);localStorage.setItem("svorders",JSON.stringify(a))}catch(e){}

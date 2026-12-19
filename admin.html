@@ -29,7 +29,8 @@ select.sel{border:1.5px solid #cfd3da;border-radius:8px;padding:7px;font:inherit
 .gr{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 .empty{padding:40px;text-align:center;color:var(--grey)}
 .toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,90px);background:var(--navy);color:#fff;padding:11px 20px;border-radius:999px;transition:.3s;z-index:40}.toast.on{transform:translate(-50%,0)}
-@media(max-width:760px){.stats{grid-template-columns:repeat(2,1fr)}}
+.b.g.on{background:var(--navy);color:#fff}.cg{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:6px}.cg label{display:block;font-weight:600;margin:0 0 4px;font-size:13px}.st b.h{margin:0}
+@media(max-width:760px){.stats{grid-template-columns:repeat(2,1fr)}.cg{grid-template-columns:1fr}}
 </style></head><body>
 <div id="app"></div><div class="sh" id="sh" onclick="closeD()"></div><aside class="dr" id="dr" aria-label="Order details"></aside><div class="toast" id="toast"></div>
 <script src="config.js"></script>
@@ -61,8 +62,8 @@ async function load(quiet){
  const now=orders.filter(o=>o.status==="New").length;if(quiet&&now>before)toast("New order received!")}catch(e){if(e)showErr("Error: "+(e.message||e))}}
 function start(){shell();load();clearInterval(timer);timer=setInterval(()=>load(true),45000)}
 function shell(){
- $("app").innerHTML=`<div class="top"><img src="logo.png" alt=""><h1>Orders dashboard</h1><button class="b g" onclick="load()">Refresh</button><button class="b g" onclick="csv()">Export CSV</button><button class="b" onclick="logout()">Log out</button></div>
- <div class="wrap"><div class="stats" id="stats"></div><div class="bar" id="bar"></div><div class="tw" id="tw"><div class="empty">Loading orders...</div></div></div>`}
+ $("app").innerHTML=`<div class="top"><img src="logo.png" alt=""><h1>Dashboard</h1><button class="b g on" id="t_o" onclick="go('orders')">Orders</button><button class="b g" id="t_c" onclick="go('coupons')">Coupons</button><button class="b g" onclick="refreshAll()">Refresh</button><button class="b g" onclick="csv()">Export CSV</button><button class="b" onclick="logout()">Log out</button></div>
+ <div class="wrap"><div id="ov"><div class="stats" id="stats"></div><div class="bar" id="bar"></div><div class="tw" id="tw"><div class="empty">Loading orders...</div></div></div><div id="cv" style="display:none"></div></div>`}
 function render(){
  const paid=orders.filter(o=>o.payment_status==="Paid"),rev=paid.reduce((a,o)=>a+Number(o.total),0);
  const nw=orders.filter(o=>o.status==="New").length,toShip=orders.filter(o=>o.status==="Ordered on Amazon").length;
@@ -81,7 +82,7 @@ function openD(id){const o=orders.find(x=>x.id===id);
  <h3>CUSTOMER</h3><p><b>${esc(o.name)}</b><br><a href="mailto:${esc(o.email)}">${esc(o.email)}</a><br>${esc(o.phone)}</p>
  <h3>SHIP TO</h3><pre id="addr">${esc(o.name)}\n${esc(o.address)}\n${esc(o.city)}, ${esc(o.state)} ${esc(o.zip)}\n${esc(o.country)}\nPhone: ${esc(o.phone)}</pre>
  <div class="gr"><button class="b g" onclick="copyA()">Copy address</button><button class="b g" onclick="mail('${o.id}')">Email customer</button></div>
- <h3>ITEMS</h3><pre>${esc(o.items_text)}</pre><p>Subtotal ${money(o.subtotal)} | Shipping ${money(o.shipping)} | <b>Total ${money(o.total)}</b></p>
+ <h3>ITEMS</h3><pre>${esc(o.items_text)}</pre><p>Subtotal ${money(o.subtotal)} | Shipping ${money(o.shipping)}${o.discount>0?` | Discount -${money(o.discount)} (${esc(o.coupon_code)})`:""} | <b>Total ${money(o.total)}</b></p>
  ${o.paypal_id?`<p style="margin-top:6px">PayPal ID: <b>${esc(o.paypal_id)}</b></p>`:""}${o.notes?`<h3>CUSTOMER NOTE</h3><pre>${esc(o.notes)}</pre>`:""}
  <h3>YOUR TRACKING</h3><label>Status</label><select class="in" id="d_s">${STAT.map(s=>`<option ${s===o.status?"selected":""}>${s}</option>`).join("")}</select>
  <label>Payment status</label><select class="in" id="d_p">${["Paid","Awaiting payment","Test - not paid","Refunded"].map(s=>`<option ${s===o.payment_status?"selected":""}>${s}</option>`).join("")}</select>
@@ -92,9 +93,38 @@ function closeD(){$("dr").classList.remove("on");$("sh").classList.remove("on")}
 async function saveD(id){if(await patch(id,{status:$("d_s").value,payment_status:$("d_p").value,amazon_order:$("d_a").value.trim(),tracking:$("d_t").value.trim(),admin_notes:$("d_n").value.trim()})){toast("Saved");render()}}
 function copyA(){navigator.clipboard.writeText($("addr").textContent).then(()=>toast("Address copied"))}
 function mail(id){const o=orders.find(x=>x.id===id);const sub=encodeURIComponent("Your SvDealsStore order "+o.id);const body=encodeURIComponent("Hi "+o.name.split(" ")[0]+",\n\n"+(o.tracking?"Your order has shipped. Tracking number: "+o.tracking+"\n\n":"")+"Thank you for shopping with SvDealsStore.");location.href=`mailto:${o.email}?subject=${sub}&body=${body}`}
-function csv(){const h=["id","created_at","name","email","phone","address","city","state","zip","country","items_text","subtotal","shipping","total","payment_method","payment_status","status","amazon_order","tracking"];
+function csv(){const h=["id","created_at","name","email","phone","address","city","state","zip","country","items_text","subtotal","shipping","discount","coupon_code","total","payment_method","payment_status","status","amazon_order","tracking"];
  const c=[h.join(",")].concat(orders.map(o=>h.map(k=>'"'+String(o[k]??"").replace(/"/g,'""')+'"').join(",")));
  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([c.join("\n")],{type:"text/csv"}));a.download="orders.csv";a.click()}
+let view="orders",coupons=[];
+function go(v){view=v;$("ov").style.display=v==="orders"?"":"none";$("cv").style.display=v==="coupons"?"":"none";$("t_o").classList.toggle("on",v==="orders");$("t_c").classList.toggle("on",v==="coupons");if(v==="coupons")loadCoupons()}
+function refreshAll(){view==="coupons"?loadCoupons():load()}
+async function loadCoupons(){
+ try{const r=await api("/rest/v1/coupons?select=*&order=created_at.desc");const d=await r.json();
+ if(!r.ok||!Array.isArray(d)){$("cv").innerHTML=`<div class="empty" style="color:#b00020;text-align:left;max-width:640px;margin:0 auto"><b>Could not load coupons</b> (status ${r.status})<br>${esc(d&&d.message||"")}<br><br><span style="color:#667">Run the file supabase-coupons.sql once in Supabase (SQL Editor), then press Refresh.</span></div>`;return}
+ coupons=d;drawCoupons()}catch(e){if(e)$("cv").innerHTML='<div class="empty">Error: '+esc(e.message||e)+'</div>'}}
+function cdesc(c){return c.type==="percent"?c.value+"% off":money(c.value)+" off"}
+function cstate(c){if(!c.active)return'<span class="pill test">Off</span>';if(c.expires_at&&new Date(c.expires_at)<new Date())return'<span class="pill wait">Expired</span>';if(c.max_uses&&c.uses>=c.max_uses)return'<span class="pill wait">Used up</span>';return'<span class="pill paid">Active</span>'}
+function drawCoupons(){
+ $("cv").innerHTML=`<div class="st" style="margin-bottom:16px"><b style="font-size:18px;margin:0 0 12px">Create a coupon</b>
+ <div class="cg">
+  <div><label for="c_code">Code (customers type this)</label><input class="in" id="c_code" placeholder="WELCOME10" autocomplete="off"></div>
+  <div><label for="c_type">Type</label><select class="in" id="c_type"><option value="percent">Percent off (%)</option><option value="fixed">Fixed amount off ($)</option></select></div>
+  <div><label for="c_val">Value</label><input class="in" id="c_val" type="number" min="0" step="0.01" placeholder="10"></div>
+  <div><label for="c_min">Minimum order $ (optional)</label><input class="in" id="c_min" type="number" min="0" step="0.01" placeholder="0"></div>
+  <div><label for="c_max">Max number of uses (optional)</label><input class="in" id="c_max" type="number" min="1" step="1" placeholder="Unlimited"></div>
+  <div><label for="c_exp">Expires on (optional)</label><input class="in" id="c_exp" type="date"></div>
+ </div><button class="b o" onclick="addCoupon()">Create coupon</button></div>
+ <div class="tw">${coupons.length?`<table><thead><tr><th>Code</th><th>Discount</th><th>Min order</th><th>Used</th><th>Expires</th><th>Status</th><th></th></tr></thead><tbody>${coupons.map(c=>`<tr><td><b>${esc(c.code)}</b></td><td>${cdesc(c)}</td><td>${c.min_subtotal>0?money(c.min_subtotal):"None"}</td><td>${c.uses}${c.max_uses?" / "+c.max_uses:""}</td><td>${c.expires_at?new Date(c.expires_at).toLocaleDateString():"Never"}</td><td>${cstate(c)}</td><td style="white-space:nowrap"><button class="b g" onclick="togCoupon('${c.code}',${!c.active})">${c.active?"Turn off":"Turn on"}</button> <button class="b g" onclick="delCoupon('${c.code}')">Delete</button></td></tr>`).join("")}</tbody></table>`:'<div class="empty">No coupons yet. Create your first one above.</div>'}</div>`}
+async function addCoupon(){
+ const code=$("c_code").value.trim().toUpperCase().replace(/\s+/g,""),type=$("c_type").value,v=parseFloat($("c_val").value);
+ if(!/^[A-Z0-9_-]{3,30}$/.test(code))return toast("Code must be 3-30 letters or numbers");
+ if(!(v>0)||(type==="percent"&&v>90))return toast(type==="percent"?"Percent must be between 1 and 90":"Enter a valid value");
+ const body={code,type,value:v,min_subtotal:parseFloat($("c_min").value)||0,max_uses:parseInt($("c_max").value)||null,expires_at:$("c_exp").value?new Date($("c_exp").value+"T23:59:59").toISOString():null,active:true};
+ try{const r=await api("/rest/v1/coupons",{method:"POST",headers:{Prefer:"return=minimal"},body:JSON.stringify(body)});
+ if(r.ok){toast("Coupon created");loadCoupons()}else{const d=await r.json().catch(()=>({}));toast(r.status===409?"That code already exists":"Could not save: "+(d.message||r.status))}}catch(e){}}
+async function togCoupon(code,on){try{await api("/rest/v1/coupons?code=eq."+encodeURIComponent(code),{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({active:on})});toast(on?"Coupon is on":"Coupon is off");loadCoupons()}catch(e){}}
+async function delCoupon(code){if(!confirm("Delete coupon "+code+"? Orders that already used it are not affected."))return;try{await api("/rest/v1/coupons?code=eq."+encodeURIComponent(code),{method:"DELETE"});toast("Coupon deleted");loadCoupons()}catch(e){}}
 document.addEventListener("keydown",e=>{if(e.key==="Escape")closeD()});
 S&&B?start():loginView();
 </script></body></html>
