@@ -49,7 +49,7 @@
     <div><label for="city">City</label><input id="city" required autocomplete="address-level2"></div>
     <div><label for="state">State</label><input id="state" required autocomplete="address-level1"></div>
     <div><label for="zip">ZIP code</label><input id="zip" required autocomplete="postal-code"></div>
-    <div><label for="country">Country</label><select id="country" onchange="onCountry()"><option>United States</option><option>Canada</option><option>United Kingdom</option><option>Australia</option></select></div>
+    <div><label for="country">Country</label><select id="country" onchange="onCountry()"></select></div>
     <div class="w" id="addrmsg" role="alert"></div>
     <div class="w"><label for="notes">Order notes (optional)</label><textarea id="notes" rows="2"></textarea></div>
    </div>
@@ -111,8 +111,10 @@ function renderPay(){
 }
 
 /* ---------- phone with country code + flags ---------- */
-const CC=("US:United States:1,CA:Canada:1,GB:United Kingdom:44,AU:Australia:61,PK:Pakistan:92,IN:India:91,AE:United Arab Emirates:971,SA:Saudi Arabia:966,QA:Qatar:974,KW:Kuwait:965,BH:Bahrain:973,OM:Oman:968,TR:Turkey:90,DE:Germany:49,FR:France:33,IT:Italy:39,ES:Spain:34,NL:Netherlands:31,BE:Belgium:32,CH:Switzerland:41,AT:Austria:43,SE:Sweden:46,NO:Norway:47,DK:Denmark:45,FI:Finland:358,IE:Ireland:353,PT:Portugal:351,PL:Poland:48,GR:Greece:30,NZ:New Zealand:64,SG:Singapore:65,MY:Malaysia:60,ID:Indonesia:62,PH:Philippines:63,TH:Thailand:66,VN:Vietnam:84,JP:Japan:81,KR:South Korea:82,CN:China:86,HK:Hong Kong:852,BD:Bangladesh:880,LK:Sri Lanka:94,NP:Nepal:977,EG:Egypt:20,ZA:South Africa:27,NG:Nigeria:234,KE:Kenya:254,MA:Morocco:212,MX:Mexico:52,BR:Brazil:55,AR:Argentina:54,CL:Chile:56,CO:Colombia:57,PE:Peru:51,RU:Russia:7,UA:Ukraine:380").split(",").map(x=>{const p=x.split(":");return{iso:p[0],name:p[1],dial:p[2]}});
-const CTRY_ISO={"United States":"US","Canada":"CA","United Kingdom":"GB","Australia":"AU"};
+const CCALL=("US:United States:1,CA:Canada:1,GB:United Kingdom:44,AU:Australia:61,PK:Pakistan:92,IN:India:91,AE:United Arab Emirates:971,SA:Saudi Arabia:966,QA:Qatar:974,KW:Kuwait:965,BH:Bahrain:973,OM:Oman:968,TR:Turkey:90,DE:Germany:49,FR:France:33,IT:Italy:39,ES:Spain:34,NL:Netherlands:31,BE:Belgium:32,CH:Switzerland:41,AT:Austria:43,SE:Sweden:46,NO:Norway:47,DK:Denmark:45,FI:Finland:358,IE:Ireland:353,PT:Portugal:351,PL:Poland:48,GR:Greece:30,NZ:New Zealand:64,SG:Singapore:65,MY:Malaysia:60,ID:Indonesia:62,PH:Philippines:63,TH:Thailand:66,VN:Vietnam:84,JP:Japan:81,KR:South Korea:82,CN:China:86,HK:Hong Kong:852,BD:Bangladesh:880,LK:Sri Lanka:94,NP:Nepal:977,EG:Egypt:20,ZA:South Africa:27,NG:Nigeria:234,KE:Kenya:254,MA:Morocco:212,MX:Mexico:52,BR:Brazil:55,AR:Argentina:54,CL:Chile:56,CO:Colombia:57,PE:Peru:51,RU:Russia:7,UA:Ukraine:380").split(",").map(x=>{const p=x.split(":");return{iso:p[0],name:p[1],dial:p[2]}});
+const SHIP=(CONFIG.SHIP_TO&&CONFIG.SHIP_TO.length)?CONFIG.SHIP_TO:["United States"];
+const CC=SHIP.map(n=>CCALL.find(c=>c.name===n)).filter(Boolean);if(!CC.length)CC.push(CCALL[0]);
+const CTRY_ISO=Object.fromEntries(CCALL.map(c=>[c.name,c.iso]));
 let cur=CC[0],ccTouched=false;
 const flag=iso=>`https://flagcdn.com/w40/${iso.toLowerCase()}.png`;
 function setCC(c,touched){cur=c;if(touched)ccTouched=true;$("ccflag").src=flag(c.iso);$("ccflag").alt=c.name;$("ccdial").textContent="+"+c.dial;$("ccbtn").setAttribute("aria-label","Country code: "+c.name+" +"+c.dial)}
@@ -122,6 +124,7 @@ function drawCC(q){
 }
 function toggleCC(open){$("ccl").hidden=!open;$("ccbtn").setAttribute("aria-expanded",open);if(open){$("ccs").value="";drawCC("");$("ccs").focus()}}
 function initPhone(){
+ $("country").innerHTML=CC.map(c=>"<option>"+c.name+"</option>").join("");
  setCC(CC[0],false);
  $("ccbtn").onclick=()=>toggleCC($("ccl").hidden);
  $("ccs").oninput=e=>drawCC(e.target.value);
@@ -168,6 +171,7 @@ async function addrCheck(strict){
  if(strict){
   if(street.length<5||!/\d/.test(street)||!/[A-Za-z]/.test(street)){showAddr("Please enter your full street address with the house or building number, for example 123 Main St.");$("addr").focus();return false}
  }
+ if(!R)return true;
  if(!zip){return !strict?true:(showAddr("Please enter your ZIP/postal code."),$("zip").focus(),false)}
  if(!R.re.test(zip)){showAddr("This ZIP/postal code does not look right for "+country+".");return false}
  let places=[];

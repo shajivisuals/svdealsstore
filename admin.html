@@ -2,45 +2,63 @@
 <html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex"><title>Orders | SvDealsStore admin</title>
 <style>
-:root{--navy:#16233f;--org:#d9520a;--line:#e3e3e3;--soft:#f5f6f8;--grey:#667}
-*{box-sizing:border-box;margin:0;padding:0}body{font-family:"Helvetica Neue",Arial,sans-serif;background:var(--soft);color:#222;font-size:14px}
+:root{--navy:#16233f;--org:#d9520a;--line:#e3e3e3;--soft:#f1f2f4;--grey:#6a6f7a;--ink:#202223}
+*{box-sizing:border-box;margin:0;padding:0}body{font-family:Inter,"Helvetica Neue",Arial,sans-serif;background:var(--soft);color:var(--ink);font-size:13px}
 button{font:inherit;cursor:pointer;border:0}:focus-visible{outline:3px solid #1a73e8;outline-offset:2px}
-.top{background:#fff;border-bottom:1px solid var(--line);padding:10px 20px;display:flex;align-items:center;gap:14px;position:sticky;top:0;z-index:5}
-.top img{height:38px}.top h1{font-size:17px;flex:1}.b{background:var(--navy);color:#fff;border-radius:8px;padding:9px 14px;font-weight:600}.b.o{background:var(--org)}.b.g{background:#fff;color:var(--navy);border:1.5px solid var(--navy)}
-.wrap{max-width:1250px;margin:0 auto;padding:18px}
+.b{background:var(--navy);color:#fff;border-radius:8px;padding:8px 13px;font-weight:600}.b.o{background:var(--org)}.b.g{background:#fff;color:var(--ink);border:1px solid #c9cccf}.b.g:hover{background:#f6f6f7}
 .login{max-width:360px;margin:12vh auto;background:#fff;border-radius:14px;padding:28px;box-shadow:0 6px 24px rgba(0,0,0,.08)}
-.login h1{font-size:20px;margin-bottom:14px}.login input,.in{width:100%;border:1.5px solid #cfd3da;border-radius:8px;padding:11px;font:inherit;margin-bottom:10px;background:#fff}.login .b{width:100%}
-.err{color:#b00020;margin-bottom:8px}
-.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
-.st{background:#fff;border-radius:12px;padding:16px}.st small{color:var(--grey)}.st b{display:block;font-size:26px;margin-top:4px}
-.bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;align-items:center}
-.tab{background:#fff;border:1.5px solid var(--line);border-radius:999px;padding:7px 14px;font-weight:600}.tab.on{background:var(--navy);color:#fff;border-color:var(--navy)}
-.bar .in{width:240px;margin:0}
-.tw{background:#fff;border-radius:12px;overflow:auto}table{width:100%;border-collapse:collapse;min-width:860px}
-th{text-align:left;font-size:12px;color:var(--grey);padding:12px;border-bottom:1px solid var(--line);white-space:nowrap}td{padding:12px;border-bottom:1px solid #eee;vertical-align:middle}
-tr.new td:first-child{border-left:4px solid var(--org)}tr:hover td{background:#fafbfc}
-.pill{display:inline-block;border-radius:999px;padding:3px 10px;font-size:12px;font-weight:700;white-space:nowrap}
-.paid{background:#e6f4ea;color:#1b5e20}.wait{background:#fff4e0;color:#8a5200}.test{background:#eee;color:#555}
-select.sel{border:1.5px solid #cfd3da;border-radius:8px;padding:7px;font:inherit;background:#fff}
-.sh{position:fixed;inset:0;background:rgba(0,0,0,.4);display:none;z-index:20}.sh.on{display:block}
-.dr{position:fixed;top:0;right:0;height:100%;width:min(520px,100%);background:#fff;z-index:30;transform:translateX(100%);transition:.25s;overflow:auto;padding:22px}.dr.on{transform:none}
-.dr h2{font-size:20px}.dr h3{font-size:13px;color:var(--grey);margin:18px 0 6px}.dr pre{white-space:pre-wrap;font:inherit;background:var(--soft);border-radius:8px;padding:10px}
-.dr label{display:block;font-weight:600;margin:10px 0 4px}.x{float:right;background:none;font-size:26px}
-.gr{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.login h1{font-size:20px;margin-bottom:14px}.login input,.in{width:100%;border:1px solid #c9cccf;border-radius:8px;padding:10px;font:inherit;margin-bottom:10px;background:#fff}.login .b{width:100%}.err{color:#b00020;margin-bottom:8px}
+.app{display:flex;min-height:100vh}
+.sb{width:210px;background:var(--navy);color:#dfe4ee;padding:14px 10px;display:flex;flex-direction:column;position:sticky;top:0;height:100vh;flex:none}
+.sb .lg{background:#fff;border-radius:10px;padding:8px 10px;margin-bottom:18px}.sb .lg img{height:34px;display:block}
+.sb a,.sb .lo{display:flex;align-items:center;gap:8px;padding:9px 10px;border-radius:8px;color:#dfe4ee;text-decoration:none;font-weight:600;cursor:pointer;background:none;text-align:left;font-size:13px}
+.sb a:hover,.sb .lo:hover{background:rgba(255,255,255,.08)}.sb a.on{background:rgba(255,255,255,.16);color:#fff}
+.bd{margin-left:auto;background:var(--org);color:#fff;border-radius:999px;font-size:11px;padding:1px 7px}.bd:empty{display:none}
+.sb .sp{flex:1}.mn{flex:1;min-width:0;padding:18px 22px}
+.ph2{display:flex;align-items:center;gap:10px;margin-bottom:14px}.ph2 h1{font-size:20px;flex:1}
+.card{background:#fff;border-radius:12px;box-shadow:0 1px 0 rgba(0,0,0,.05),0 0 0 1px rgba(0,0,0,.04);margin-bottom:14px}
+.sh{display:flex;align-items:center;padding:12px 14px 0}.sh select{border:1px solid #c9cccf;border-radius:8px;padding:6px 8px;font:inherit;background:#fff}
+.mets{display:grid;grid-template-columns:repeat(6,1fr);gap:0;padding:6px 14px 14px}
+.met{padding:8px 12px 0 0}.met small{color:var(--grey);display:block;border-bottom:1px dashed #c9cccf;width:max-content;max-width:100%}.met b{display:block;font-size:17px;margin:6px 0 2px}.met svg{display:block}
+.tabs2{display:flex;gap:4px;padding:8px 10px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.t2{background:none;border:0;padding:8px 12px;border-radius:8px 8px 0 0;font-weight:600;color:var(--grey)}.t2.on{color:var(--ink);box-shadow:inset 0 -2px 0 var(--ink)}
+.srch{padding:10px 12px;border-bottom:1px solid var(--line);display:flex;gap:8px;align-items:center}.srch input{flex:1;border:1px solid #c9cccf;border-radius:8px;padding:8px 10px;font:inherit}
+.bulk{display:flex;gap:8px;align-items:center;padding:8px 12px;background:#f6f6f7;border-bottom:1px solid var(--line);flex-wrap:wrap}.bulk select{border:1px solid #c9cccf;border-radius:8px;padding:6px;font:inherit;background:#fff}
+.tw{overflow:auto}table{width:100%;border-collapse:collapse;min-width:1180px}
+th{text-align:left;font-size:12px;color:var(--grey);font-weight:600;padding:10px 12px;background:#f7f7f8;border-bottom:1px solid var(--line);white-space:nowrap}th.s{cursor:pointer}
+td{padding:11px 12px;border-bottom:1px solid #eceef0;white-space:nowrap}tr.r{cursor:pointer}tr.r:hover td{background:#fafbfb}tr.nw td.o b{font-weight:800}
+td.o b{font-weight:600}td.r{text-align:right}th.r{text-align:right}
+.bd2{display:inline-flex;align-items:center;gap:6px;padding:2px 9px;border-radius:8px;font-size:12px;font-weight:600;background:#e3e3e3;color:#303030}
+.bd2 i{width:8px;height:8px;border-radius:50%;background:#8a8a8a;display:inline-block}
+.bd2.y{background:#ffeb78}.bd2.y i{background:none;box-shadow:inset 0 0 0 1.5px #6b5b00}.bd2.b{background:#a4e8f2}.bd2.b i{background:#00606b}.bd2.o{background:#ffd6a4}.bd2.o i{background:#8a4b00}
+.tg{display:inline-block;background:#e9ecf1;border-radius:6px;padding:1px 7px;font-size:12px;margin-right:4px}
+.pgn{display:flex;justify-content:center;align-items:center;gap:10px;padding:12px;color:var(--grey)}.pgn button{width:30px;height:30px;border-radius:8px;background:#fff;border:1px solid #c9cccf}.pgn button:disabled{opacity:.4;cursor:default}
 .empty{padding:40px;text-align:center;color:var(--grey)}
+.st{padding:16px}.st b.h{font-size:15px;display:block;margin-bottom:12px}
+.cg{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:6px}.cg label,.dr label{display:block;font-weight:600;margin:0 0 4px;font-size:12px}
+.pill{display:inline-block;border-radius:999px;padding:3px 10px;font-size:12px;font-weight:700;white-space:nowrap}.paid{background:#e6f4ea;color:#1b5e20}.wait{background:#fff4e0;color:#8a5200}.test{background:#eee;color:#555}
+.shade{position:fixed;inset:0;background:rgba(0,0,0,.4);display:none;z-index:20}.shade.on{display:block}
+.dr{position:fixed;top:0;right:0;height:100%;width:min(520px,100%);background:#fff;z-index:30;transform:translateX(100%);transition:.25s;overflow:auto;padding:22px}.dr.on{transform:none}
+.dr h2{font-size:20px}.dr h3{font-size:12px;color:var(--grey);margin:18px 0 6px}.dr pre{white-space:pre-wrap;font:inherit;background:var(--soft);border-radius:8px;padding:10px}
+.dr label{margin-top:10px}.x{float:right;background:none;font-size:26px;line-height:1}.gr{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 .toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,90px);background:var(--navy);color:#fff;padding:11px 20px;border-radius:999px;transition:.3s;z-index:40}.toast.on{transform:translate(-50%,0)}
-.b.g.on{background:var(--navy);color:#fff}.cg{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:6px}.cg label{display:block;font-weight:600;margin:0 0 4px;font-size:13px}.st b.h{margin:0}
-@media(max-width:760px){.stats{grid-template-columns:repeat(2,1fr)}.cg{grid-template-columns:1fr}}
+@media(max-width:1100px){.mets{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:820px){.app{flex-direction:column}.sb{width:100%;height:auto;position:static;flex-direction:row;flex-wrap:wrap;align-items:center;gap:4px}.sb .lg{margin:0 8px 0 0}.sb .sp{display:none}.mn{padding:12px}.mets{grid-template-columns:repeat(2,1fr)}.cg{grid-template-columns:1fr}}
 </style></head><body>
-<div id="app"></div><div class="sh" id="sh" onclick="closeD()"></div><aside class="dr" id="dr" aria-label="Order details"></aside><div class="toast" id="toast"></div>
+<div id="app"></div><div class="shade" id="sh" onclick="closeD()"></div><aside class="dr" id="dr" aria-label="Order details"></aside><div class="toast" id="toast"></div>
 <script src="config.js"></script>
 <script>
 const $=i=>document.getElementById(i),money=n=>"$"+Number(n||0).toFixed(2);
-const B=CONFIG.SUPABASE_URL,K=CONFIG.SUPABASE_ANON_KEY,STAT=["New","Ordered on Amazon","Shipped","Delivered","Cancelled","Refunded"];
+const B=CONFIG.SUPABASE_URL,K=CONFIG.SUPABASE_ANON_KEY;
+const STAT=["New","Ordered on Amazon","Shipped","Delivered","Cancelled","Refunded"];
+const ISO={"United States":"US","Canada":"CA","United Kingdom":"GB","Australia":"AU","Pakistan":"PK"};
 let S=null;try{S=JSON.parse(localStorage.getItem("svadmin"))}catch(e){}
-let orders=[],filter="All",q="",timer;
+let orders=[],coupons=[],tab="All",q="",range="30d",asc=false,page=0,sel=new Set(),timer,view="orders";
+const PER=50;
 const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-function toast(m){const t=$("toast");t.textContent=m;t.classList.add("on");clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove("on"),1800)}
+function toast(m){const t=$("toast");t.textContent=m;t.classList.add("on");clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove("on"),1900)}
+
+/* ---------- login / session ---------- */
 function loginView(msg){
  $("app").innerHTML=`<form class="login" onsubmit="login(event)"><img src="logo.png" alt="SvDealsStore" style="height:46px;margin-bottom:12px"><h1>Orders dashboard</h1>${!B?'<p class="err">Supabase is not connected. Fill SUPABASE_URL and SUPABASE_ANON_KEY in config.js.</p>':""}${msg?`<p class="err">${msg}</p>`:""}
  <input id="em" type="email" placeholder="Email" required autocomplete="username"><input id="pw" type="password" placeholder="Password" required autocomplete="current-password"><button class="b o">Log in</button></form>`}
@@ -54,59 +72,114 @@ async function api(path,opt={}){
  if(S.exp-Date.now()<60000&&!(await refresh())){logout();throw 0}
  const r=await fetch(B+path,{...opt,headers:{apikey:K,Authorization:"Bearer "+S.access,"Content-Type":"application/json",...(opt.headers||{})}});
  if(r.status===401){logout();throw 0}return r}
-function showErr(m){$("stats").innerHTML="";$("bar").innerHTML="";$("tw").innerHTML=`<div class="empty" style="color:#b00020;text-align:left;max-width:640px;margin:0 auto"><b>Could not load orders</b><br><br>${esc(m)}<br><br><span style="color:#667">Send a screenshot of this message to get it fixed.</span></div>`}
+
+/* ---------- layout ---------- */
+function shell(){
+ $("app").innerHTML=`<div class="app"><aside class="sb"><div class="lg"><img src="logo.png" alt="SvDealsStore"></div>
+ <a id="n_o" class="on" onclick="go('orders')">Orders<span class="bd" id="nb"></span></a><a id="n_c" onclick="go('coupons')">Discounts</a><a href="index.html" target="_blank" rel="noopener">Online Store &#8599;</a>
+ <div class="sp"></div><button class="lo" onclick="logout()">Log out</button></aside>
+ <main class="mn"><div id="ov">
+  <div class="ph2"><h1>Orders</h1><button class="b g" onclick="load()">Refresh</button><button class="b g" onclick="csv()">Export</button></div>
+  <div class="card"><div class="sh"><select id="rng" aria-label="Date range" onchange="range=this.value;page=0;render()"><option value="today">Today</option><option value="yesterday">Yesterday</option><option value="7d">Last 7 days</option><option value="30d" selected>Last 30 days</option><option value="all">All time</option></select></div><div class="mets" id="mets"></div></div>
+  <div class="card"><div class="tabs2" id="tabs"></div><div class="srch"><input id="qs" placeholder="Search by order number, name, email or city" aria-label="Search orders"></div><div id="bulk"></div><div class="tw" id="tw"><div class="empty">Loading orders...</div></div><div class="pgn" id="pgn"></div></div>
+ </div><div id="cv" style="display:none"></div></main></div>`;
+ $("qs").oninput=e=>{q=e.target.value;page=0;renderList()}
+}
+function go(v){view=v;$("ov").style.display=v==="orders"?"":"none";$("cv").style.display=v==="coupons"?"":"none";$("n_o").classList.toggle("on",v==="orders");$("n_c").classList.toggle("on",v==="coupons");if(v==="coupons")loadCoupons()}
+
+/* ---------- helpers ---------- */
+const itemsN=o=>(o.items||[]).reduce((a,i)=>a+(+i.qty||0),0);
+const isPaid=o=>o.payment_status==="Paid"&&o.status!=="Refunded";
+function fdate(d){const n=new Date(),sod=x=>new Date(x.getFullYear(),x.getMonth(),x.getDate()).getTime();
+ const diff=Math.round((sod(n)-sod(d))/864e5),tm=d.toLocaleTimeString([],{hour:"numeric",minute:"2-digit"}).toLowerCase();
+ if(diff===0)return"Today at "+tm;if(diff===1)return"Yesterday at "+tm;if(diff>1&&diff<7)return d.toLocaleDateString([],{weekday:"long"})+" at "+tm;
+ return d.toLocaleDateString([],d.getFullYear()!==n.getFullYear()?{month:"short",day:"numeric",year:"numeric"}:{month:"short",day:"numeric"})+" at "+tm}
+const bdg=(t,c)=>`<span class="bd2 ${c}"><i></i>${t}</span>`;
+function payB(o){const p=o.payment_status;return p==="Paid"?bdg("Paid",""):p==="Awaiting payment"?bdg("Payment pending","o"):p==="Refunded"?bdg("Refunded",""):bdg("Test order","")}
+function fulB(o){const s=o.status;return s==="New"?bdg("Unfulfilled","y"):s==="Ordered on Amazon"?bdg("In progress","b"):s==="Shipped"||s==="Delivered"?bdg("Fulfilled",""):bdg(s,"")}
+function delB(o){return o.status==="Delivered"?bdg("Delivered",""):o.status==="Shipped"?bdg("In transit","b"):o.tracking&&o.status!=="Cancelled"?bdg("Tracking added",""):""}
+const dest=o=>[o.city,o.state,ISO[o.country]||o.country].filter(Boolean).map(esc).join(", ");
+function tags(o){let t=[];if(o.coupon_code)t.push(esc(o.coupon_code));if(o.payment_method==="Test")t.push("Test");if(o.payment_method==="Payoneer")t.push("Payoneer");return t.map(x=>`<span class="tg">${x}</span>`).join("")}
+function bounds(){const n=new Date(),sod=new Date(n.getFullYear(),n.getMonth(),n.getDate()).getTime(),D=864e5;
+ return {today:{a:sod,b:sod+D,n:24},yesterday:{a:sod-D,b:sod,n:24},"7d":{a:sod-6*D,b:sod+D,n:7},"30d":{a:sod-29*D,b:sod+D,n:30},all:{a:0,b:Infinity,n:30}}[range]}
+function spark(arr){const mx=Math.max(...arr,1),w=90,h=22,st=w/(arr.length-1||1);
+ const pts=arr.map((v,i)=>(i*st).toFixed(1)+","+(h-2-(v/mx)*(h-6)).toFixed(1)).join(" ");
+ return `<svg viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" aria-hidden="true"><polyline points="${pts}" fill="none" stroke="#1ea7a7" stroke-width="1.5"/></svg>`}
+
+/* ---------- stats ---------- */
+function renderStats(){
+ const r=bounds(),D=864e5,now=new Date(),sod=new Date(now.getFullYear(),now.getMonth(),now.getDate()).getTime();
+ const w=range==="all"?{a:sod-29*D,b:sod+D,n:30}:r,inR=orders.filter(o=>{const t=+new Date(o.created_at);return t>=r.a&&t<r.b});
+ const M=[["Orders",o=>1,0],["Items ordered",itemsN,0],["Sales",o=>isPaid(o)?+o.total:0,1],["Sales reversals",o=>o.status==="Refunded"?+o.total:0,1],["Orders fulfilled",o=>o.status==="Shipped"||o.status==="Delivered"?1:0,0],["Orders delivered",o=>o.status==="Delivered"?1:0,0]];
+ $("mets").innerHTML=M.map(([l,f,m])=>{
+  const tot=inR.reduce((a,o)=>a+f(o),0),bk=new Array(w.n).fill(0),step=(w.b-w.a)/w.n;
+  orders.forEach(o=>{const t=+new Date(o.created_at);if(t>=w.a&&t<w.b)bk[Math.min(w.n-1,Math.floor((t-w.a)/step))]+=f(o)});
+  return `<div class="met"><small>${l}</small><b>${m?money(tot):tot}</b>${spark(bk)}</div>`}).join("");
+}
+
+/* ---------- list ---------- */
+const TABS=[["All",()=>true],["Unfulfilled",o=>o.status==="New"||o.status==="Ordered on Amazon"],["Unpaid",o=>o.payment_status==="Awaiting payment"||o.payment_status==="Test - not paid"],["Fulfilled",o=>o.status==="Shipped"||o.status==="Delivered"],["Cancelled",o=>o.status==="Cancelled"||o.status==="Refunded"]];
+function renderTabs(){$("tabs").innerHTML=TABS.map(t=>`<button class="t2 ${t[0]===tab?"on":""}" onclick="tab='${t[0]}';page=0;renderTabs();renderList()">${t[0]}</button>`).join("")}
+function filtered(){const f=TABS.find(t=>t[0]===tab)[1],t=q.toLowerCase();
+ let L=orders.filter(o=>f(o)&&(!t||[o.id,o.name,o.email,o.city].join(" ").toLowerCase().includes(t)));
+ L.sort((a,b)=>(asc?1:-1)*(new Date(a.created_at)-new Date(b.created_at)));return L}
+function renderList(){
+ const L=filtered(),pages=Math.max(1,Math.ceil(L.length/PER));if(page>=pages)page=pages-1;
+ const P=L.slice(page*PER,page*PER+PER),all=P.length&&P.every(o=>sel.has(o.id));
+ renderBulk();
+ $("tw").innerHTML=P.length?`<table><thead><tr><th style="width:34px"><input type="checkbox" aria-label="Select all" ${all?"checked":""} onchange="selAll(this.checked)"></th><th>Order</th><th class="s" onclick="asc=!asc;renderList()">Date ${asc?"&uarr;":"&darr;"}</th><th>Customer</th><th>Channel</th><th class="r">Total</th><th>Payment status</th><th>Fulfillment status</th><th>Items</th><th>Delivery status</th><th>Delivery method</th><th>Tags</th><th>Destination</th></tr></thead><tbody>${P.map(o=>`<tr class="r ${o.status==="New"?"nw":""}" onclick="openD('${o.id}')"><td onclick="event.stopPropagation()"><input type="checkbox" aria-label="Select ${esc(o.id)}" ${sel.has(o.id)?"checked":""} onchange="selOne('${o.id}',this.checked)"></td><td class="o"><b>${esc(o.id)}</b></td><td>${fdate(new Date(o.created_at))}</td><td>${esc(o.name)}</td><td>Online Store</td><td class="r">${money(o.total)}</td><td>${payB(o)}</td><td>${fulB(o)}</td><td>${itemsN(o)} item${itemsN(o)===1?"":"s"}</td><td>${delB(o)}</td><td>${+o.shipping>0?"Standard shipping":"Free shipping"}</td><td>${tags(o)}</td><td>${dest(o)}</td></tr>`).join("")}</tbody></table>`:`<div class="empty">${orders.length?"No orders match.":"No orders yet. New orders appear here automatically."}</div>`;
+ $("pgn").innerHTML=L.length>PER?`<button ${page?"":"disabled"} onclick="page--;renderList()" aria-label="Previous page">&lsaquo;</button><span>${page*PER+1}-${Math.min(L.length,page*PER+PER)} of ${L.length}</span><button ${page<pages-1?"":"disabled"} onclick="page++;renderList()" aria-label="Next page">&rsaquo;</button>`:"";
+}
+function render(){renderStats();renderTabs();renderList();const n=orders.filter(o=>o.status==="New").length;$("nb").textContent=n||"";document.title=(n?`(${n}) `:"")+"Orders | SvDealsStore admin"}
+function selOne(id,on){on?sel.add(id):sel.delete(id);renderBulk()}
+function selAll(on){const L=filtered().slice(page*PER,page*PER+PER);L.forEach(o=>on?sel.add(o.id):sel.delete(o.id));renderList()}
+function renderBulk(){
+ $("bulk").innerHTML=sel.size?`<div class="bulk"><b>${sel.size} selected</b><select id="bs" aria-label="Set fulfillment status"><option value="">Set status...</option>${STAT.map(s=>`<option>${s}</option>`).join("")}</select><button class="b g" onclick="bulkStatus()">Apply</button><button class="b g" onclick="bulkPaid()">Mark as paid</button><button class="b g" onclick="sel.clear();renderList()">Clear</button></div>`:""}
+async function bulk(body){const ids=[...sel].map(i=>'"'+i+'"').join(",");
+ try{const r=await api("/rest/v1/orders?id=in."+encodeURIComponent("("+ids+")"),{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify(body)});
+ if(r.ok){orders.forEach(o=>{if(sel.has(o.id))Object.assign(o,body)});toast(sel.size+" orders updated");sel.clear();render()}else toast("Could not update")}catch(e){}}
+function bulkStatus(){const v=$("bs").value;if(!v)return toast("Choose a status first");bulk({status:v})}
+function bulkPaid(){bulk({payment_status:"Paid"})}
+
+function showErr(m){$("mets").innerHTML="";$("tabs").innerHTML="";$("bulk").innerHTML="";$("pgn").innerHTML="";$("tw").innerHTML=`<div class="empty" style="color:#b00020;text-align:left;max-width:640px;margin:0 auto"><b>Could not load orders</b><br><br>${esc(m)}<br><br><span style="color:#667">Send a screenshot of this message to get it fixed.</span></div>`}
 async function load(quiet){
  try{const r=await api("/rest/v1/orders?select=*&order=created_at.desc&limit=1000");const d=await r.json();
  if(!r.ok||!Array.isArray(d)){showErr("Status "+r.status+": "+(d&&(d.message||d.error||JSON.stringify(d))));return}
  const before=orders.filter(o=>o.status==="New").length;orders=d;render();
  const now=orders.filter(o=>o.status==="New").length;if(quiet&&now>before)toast("New order received!")}catch(e){if(e)showErr("Error: "+(e.message||e))}}
 function start(){shell();load();clearInterval(timer);timer=setInterval(()=>load(true),45000)}
-function shell(){
- $("app").innerHTML=`<div class="top"><img src="logo.png" alt=""><h1>Dashboard</h1><button class="b g on" id="t_o" onclick="go('orders')">Orders</button><button class="b g" id="t_c" onclick="go('coupons')">Coupons</button><button class="b g" onclick="refreshAll()">Refresh</button><button class="b g" onclick="csv()">Export CSV</button><button class="b" onclick="logout()">Log out</button></div>
- <div class="wrap"><div id="ov"><div class="stats" id="stats"></div><div class="bar" id="bar"></div><div class="tw" id="tw"><div class="empty">Loading orders...</div></div></div><div id="cv" style="display:none"></div></div>`}
-function render(){
- const paid=orders.filter(o=>o.payment_status==="Paid"),rev=paid.reduce((a,o)=>a+Number(o.total),0);
- const nw=orders.filter(o=>o.status==="New").length,toShip=orders.filter(o=>o.status==="Ordered on Amazon").length;
- document.title=(nw?`(${nw}) `:"")+"Orders | SvDealsStore admin";
- $("stats").innerHTML=`<div class="st"><small>Total orders</small><b>${orders.length}</b></div><div class="st"><small>New, need action</small><b style="color:var(--org)">${nw}</b></div><div class="st"><small>Ordered, waiting to ship</small><b>${toShip}</b></div><div class="st"><small>Paid revenue</small><b>${money(rev)}</b></div>`;
- $("bar").innerHTML=["All",...STAT].map(s=>`<button class="tab ${s===filter?"on":""}" onclick="filter='${s}';render()">${s}${s==="All"?"":" ("+orders.filter(o=>o.status===s).length+")"}</button>`).join("")+`<input class="in" placeholder="Search name, email, order ID" value="${esc(q)}" oninput="q=this.value;list()" style="margin-left:auto">`;
- list()}
-function pay(o){const c=o.payment_status==="Paid"?"paid":o.payment_status==="Awaiting payment"?"wait":"test";return `<span class="pill ${c}">${esc(o.payment_method)}: ${esc(o.payment_status)}</span>`}
-function list(){
- const t=q.toLowerCase(),L=orders.filter(o=>(filter==="All"||o.status===filter)&&(!t||[o.id,o.name,o.email].join(" ").toLowerCase().includes(t)));
- $("tw").innerHTML=L.length?`<table><thead><tr><th>Order</th><th>Date</th><th>Customer</th><th>Items</th><th>Total</th><th>Payment</th><th>Status</th><th></th></tr></thead><tbody>${L.map(o=>`<tr class="${o.status==="New"?"new":""}"><td><b>${esc(o.id)}</b></td><td>${new Date(o.created_at).toLocaleString([],{dateStyle:"medium",timeStyle:"short"})}</td><td>${esc(o.name)}<br><small style="color:var(--grey)">${esc(o.city)}, ${esc(o.state)}</small></td><td>${(o.items||[]).map(i=>i.qty+" x "+esc(i.name).slice(0,34)).join("<br>")}</td><td><b>${money(o.total)}</b></td><td>${pay(o)}</td><td><select class="sel" onchange="setStatus('${o.id}',this.value)">${STAT.map(s=>`<option ${s===o.status?"selected":""}>${s}</option>`).join("")}</select></td><td><button class="b" onclick="openD('${o.id}')">Open</button></td></tr>`).join("")}</tbody></table>`:`<div class="empty">${orders.length?"No orders match.":"No orders yet. New orders appear here automatically."}</div>`}
+
+/* ---------- order detail ---------- */
 async function patch(id,body){const r=await api("/rest/v1/orders?id=eq."+encodeURIComponent(id),{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify(body)});if(r.ok){Object.assign(orders.find(o=>o.id===id),body);return true}toast("Could not save");return false}
-async function setStatus(id,v){if(await patch(id,{status:v})){toast("Status updated");render()}else load()}
 function openD(id){const o=orders.find(x=>x.id===id);
- $("dr").innerHTML=`<button class="x" onclick="closeD()" aria-label="Close">×</button><h2>${esc(o.id)}</h2><p style="color:var(--grey)">${new Date(o.created_at).toLocaleString()}</p><div style="margin-top:8px">${pay(o)}</div>
+ $("dr").innerHTML=`<button class="x" onclick="closeD()" aria-label="Close">&times;</button><h2>${esc(o.id)}</h2><p style="color:var(--grey)">${new Date(o.created_at).toLocaleString()}</p><div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap">${payB(o)} ${fulB(o)} ${delB(o)}</div>
  <h3>CUSTOMER</h3><p><b>${esc(o.name)}</b><br><a href="mailto:${esc(o.email)}">${esc(o.email)}</a><br>${esc(o.phone)}</p>
  <h3>SHIP TO</h3><pre id="addr">${esc(o.name)}\n${esc(o.address)}\n${esc(o.city)}, ${esc(o.state)} ${esc(o.zip)}\n${esc(o.country)}\nPhone: ${esc(o.phone)}</pre>
  <div class="gr"><button class="b g" onclick="copyA()">Copy address</button><button class="b g" onclick="mail('${o.id}')">Email customer</button></div>
  <h3>ITEMS</h3><pre>${esc(o.items_text)}</pre><p>Subtotal ${money(o.subtotal)} | Shipping ${money(o.shipping)}${o.discount>0?` | Discount -${money(o.discount)} (${esc(o.coupon_code)})`:""} | <b>Total ${money(o.total)}</b></p>
- ${o.paypal_id?`<p style="margin-top:6px">PayPal ID: <b>${esc(o.paypal_id)}</b></p>`:""}${o.notes?`<h3>CUSTOMER NOTE</h3><pre>${esc(o.notes)}</pre>`:""}
- <h3>YOUR TRACKING</h3><label>Status</label><select class="in" id="d_s">${STAT.map(s=>`<option ${s===o.status?"selected":""}>${s}</option>`).join("")}</select>
- <label>Payment status</label><select class="in" id="d_p">${["Paid","Awaiting payment","Test - not paid","Refunded"].map(s=>`<option ${s===o.payment_status?"selected":""}>${s}</option>`).join("")}</select>
- <label>Amazon order number</label><input class="in" id="d_a" value="${esc(o.amazon_order)}"><label>Tracking number</label><input class="in" id="d_t" value="${esc(o.tracking)}"><label>Private notes</label><textarea class="in" id="d_n" rows="3">${esc(o.admin_notes)}</textarea>
- <button class="b o" onclick="saveD('${o.id}')" style="width:100%">Save changes</button>`;
+ <p style="margin-top:6px">Payment: ${esc(o.payment_method)}${o.paypal_id?" | PayPal ID <b>"+esc(o.paypal_id)+"</b>":""}</p>${o.notes?`<h3>CUSTOMER NOTE</h3><pre>${esc(o.notes)}</pre>`:""}
+ <h3>YOUR TRACKING</h3><label for="d_s">Fulfillment status</label><select class="in" id="d_s">${STAT.map(s=>`<option ${s===o.status?"selected":""}>${s}</option>`).join("")}</select>
+ <label for="d_p">Payment status</label><select class="in" id="d_p">${["Paid","Awaiting payment","Test - not paid","Refunded"].map(s=>`<option ${s===o.payment_status?"selected":""}>${s}</option>`).join("")}</select>
+ <label for="d_a">Amazon order number</label><input class="in" id="d_a" value="${esc(o.amazon_order)}"><label for="d_t">Tracking number</label><input class="in" id="d_t" value="${esc(o.tracking)}"><label for="d_n">Private notes</label><textarea class="in" id="d_n" rows="3">${esc(o.admin_notes)}</textarea>
+ <button class="b o" onclick="saveD('${o.id}')" style="width:100%;padding:11px">Save changes</button>`;
  $("dr").classList.add("on");$("sh").classList.add("on")}
 function closeD(){$("dr").classList.remove("on");$("sh").classList.remove("on")}
-async function saveD(id){if(await patch(id,{status:$("d_s").value,payment_status:$("d_p").value,amazon_order:$("d_a").value.trim(),tracking:$("d_t").value.trim(),admin_notes:$("d_n").value.trim()})){toast("Saved");render()}}
+async function saveD(id){if(await patch(id,{status:$("d_s").value,payment_status:$("d_p").value,amazon_order:$("d_a").value.trim(),tracking:$("d_t").value.trim(),admin_notes:$("d_n").value.trim()})){toast("Saved");render();closeD()}}
 function copyA(){navigator.clipboard.writeText($("addr").textContent).then(()=>toast("Address copied"))}
 function mail(id){const o=orders.find(x=>x.id===id);const sub=encodeURIComponent("Your SvDealsStore order "+o.id);const body=encodeURIComponent("Hi "+o.name.split(" ")[0]+",\n\n"+(o.tracking?"Your order has shipped. Tracking number: "+o.tracking+"\n\n":"")+"Thank you for shopping with SvDealsStore.");location.href=`mailto:${o.email}?subject=${sub}&body=${body}`}
 function csv(){const h=["id","created_at","name","email","phone","address","city","state","zip","country","items_text","subtotal","shipping","discount","coupon_code","total","payment_method","payment_status","status","amazon_order","tracking"];
- const c=[h.join(",")].concat(orders.map(o=>h.map(k=>'"'+String(o[k]??"").replace(/"/g,'""')+'"').join(",")));
+ const L=filtered(),c=[h.join(",")].concat(L.map(o=>h.map(k=>'"'+String(o[k]??"").replace(/"/g,'""')+'"').join(",")));
  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([c.join("\n")],{type:"text/csv"}));a.download="orders.csv";a.click()}
-let view="orders",coupons=[];
-function go(v){view=v;$("ov").style.display=v==="orders"?"":"none";$("cv").style.display=v==="coupons"?"":"none";$("t_o").classList.toggle("on",v==="orders");$("t_c").classList.toggle("on",v==="coupons");if(v==="coupons")loadCoupons()}
-function refreshAll(){view==="coupons"?loadCoupons():load()}
+
+/* ---------- discounts (coupons) ---------- */
 async function loadCoupons(){
  try{const r=await api("/rest/v1/coupons?select=*&order=created_at.desc");const d=await r.json();
- if(!r.ok||!Array.isArray(d)){$("cv").innerHTML=`<div class="empty" style="color:#b00020;text-align:left;max-width:640px;margin:0 auto"><b>Could not load coupons</b> (status ${r.status})<br>${esc(d&&d.message||"")}<br><br><span style="color:#667">Run the file supabase-coupons.sql once in Supabase (SQL Editor), then press Refresh.</span></div>`;return}
+ if(!r.ok||!Array.isArray(d)){$("cv").innerHTML=`<div class="empty" style="color:#b00020;text-align:left;max-width:640px;margin:0 auto"><b>Could not load coupons</b> (status ${r.status})<br>${esc(d&&d.message||"")}<br><br><span style="color:#667">Run the file supabase-coupons.sql once in Supabase (SQL Editor), then reload this page.</span></div>`;return}
  coupons=d;drawCoupons()}catch(e){if(e)$("cv").innerHTML='<div class="empty">Error: '+esc(e.message||e)+'</div>'}}
-function cdesc(c){return c.type==="percent"?c.value+"% off":money(c.value)+" off"}
+const cdesc=c=>c.type==="percent"?c.value+"% off":money(c.value)+" off";
 function cstate(c){if(!c.active)return'<span class="pill test">Off</span>';if(c.expires_at&&new Date(c.expires_at)<new Date())return'<span class="pill wait">Expired</span>';if(c.max_uses&&c.uses>=c.max_uses)return'<span class="pill wait">Used up</span>';return'<span class="pill paid">Active</span>'}
 function drawCoupons(){
- $("cv").innerHTML=`<div class="st" style="margin-bottom:16px"><b style="font-size:18px;margin:0 0 12px">Create a coupon</b>
+ $("cv").innerHTML=`<div class="ph2"><h1>Discounts</h1><button class="b g" onclick="loadCoupons()">Refresh</button></div><div class="card st"><b class="h">Create a coupon</b>
  <div class="cg">
   <div><label for="c_code">Code (customers type this)</label><input class="in" id="c_code" placeholder="WELCOME10" autocomplete="off"></div>
   <div><label for="c_type">Type</label><select class="in" id="c_type"><option value="percent">Percent off (%)</option><option value="fixed">Fixed amount off ($)</option></select></div>
@@ -115,7 +188,7 @@ function drawCoupons(){
   <div><label for="c_max">Max number of uses (optional)</label><input class="in" id="c_max" type="number" min="1" step="1" placeholder="Unlimited"></div>
   <div><label for="c_exp">Expires on (optional)</label><input class="in" id="c_exp" type="date"></div>
  </div><button class="b o" onclick="addCoupon()">Create coupon</button></div>
- <div class="tw">${coupons.length?`<table><thead><tr><th>Code</th><th>Discount</th><th>Min order</th><th>Used</th><th>Expires</th><th>Status</th><th></th></tr></thead><tbody>${coupons.map(c=>`<tr><td><b>${esc(c.code)}</b></td><td>${cdesc(c)}</td><td>${c.min_subtotal>0?money(c.min_subtotal):"None"}</td><td>${c.uses}${c.max_uses?" / "+c.max_uses:""}</td><td>${c.expires_at?new Date(c.expires_at).toLocaleDateString():"Never"}</td><td>${cstate(c)}</td><td style="white-space:nowrap"><button class="b g" onclick="togCoupon('${c.code}',${!c.active})">${c.active?"Turn off":"Turn on"}</button> <button class="b g" onclick="delCoupon('${c.code}')">Delete</button></td></tr>`).join("")}</tbody></table>`:'<div class="empty">No coupons yet. Create your first one above.</div>'}</div>`}
+ <div class="card tw">${coupons.length?`<table style="min-width:760px"><thead><tr><th>Code</th><th>Discount</th><th>Min order</th><th>Used</th><th>Expires</th><th>Status</th><th></th></tr></thead><tbody>${coupons.map(c=>`<tr><td><b>${esc(c.code)}</b></td><td>${cdesc(c)}</td><td>${c.min_subtotal>0?money(c.min_subtotal):"None"}</td><td>${c.uses}${c.max_uses?" / "+c.max_uses:""}</td><td>${c.expires_at?new Date(c.expires_at).toLocaleDateString():"Never"}</td><td>${cstate(c)}</td><td><button class="b g" onclick="togCoupon('${c.code}',${!c.active})">${c.active?"Turn off":"Turn on"}</button> <button class="b g" onclick="delCoupon('${c.code}')">Delete</button></td></tr>`).join("")}</tbody></table>`:'<div class="empty">No coupons yet. Create your first one above.</div>'}</div>`}
 async function addCoupon(){
  const code=$("c_code").value.trim().toUpperCase().replace(/\s+/g,""),type=$("c_type").value,v=parseFloat($("c_val").value);
  if(!/^[A-Z0-9_-]{3,30}$/.test(code))return toast("Code must be 3-30 letters or numbers");
@@ -125,6 +198,7 @@ async function addCoupon(){
  if(r.ok){toast("Coupon created");loadCoupons()}else{const d=await r.json().catch(()=>({}));toast(r.status===409?"That code already exists":"Could not save: "+(d.message||r.status))}}catch(e){}}
 async function togCoupon(code,on){try{await api("/rest/v1/coupons?code=eq."+encodeURIComponent(code),{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({active:on})});toast(on?"Coupon is on":"Coupon is off");loadCoupons()}catch(e){}}
 async function delCoupon(code){if(!confirm("Delete coupon "+code+"? Orders that already used it are not affected."))return;try{await api("/rest/v1/coupons?code=eq."+encodeURIComponent(code),{method:"DELETE"});toast("Coupon deleted");loadCoupons()}catch(e){}}
+
 document.addEventListener("keydown",e=>{if(e.key==="Escape")closeD()});
 S&&B?start():loginView();
 </script></body></html>

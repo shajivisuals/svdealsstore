@@ -11,6 +11,10 @@ const CONFIG={
   PAYONEER_ENABLED:true,
   PAYONEER_MESSAGE:"We will email you a secure Payoneer payment request within 24 hours. Your order ships after payment is received.",
 
+  // Countries you deliver to. Checkout shows only these (country list and phone codes).
+  // Use exact names, for example: ["United States"] or ["United States","Canada","United Kingdom","Australia"]
+  SHIP_TO:["United States","Canada","United Kingdom","Australia"],
+
   FREE_SHIP_OVER:35,      // free shipping at or above this subtotal
   SHIPPING_FLAT:4.99,     // otherwise this flat rate
   CURRENCY:"USD"
