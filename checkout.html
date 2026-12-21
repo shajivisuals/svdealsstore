@@ -19,6 +19,14 @@
 .ok{text-align:center;padding:70px 10px}.ok .big{font-size:60px}.ok h1{margin:10px 0}
 #place{width:100%;padding:15px;font-size:16px;margin-top:6px}
 .lock{font-size:13px;color:var(--grey);margin-top:10px;text-align:center}
+.ph{display:flex;gap:8px;align-items:stretch}.ph>input{flex:1;min-width:0}
+.cc{position:relative}#ccbtn{display:flex;align-items:center;gap:7px;height:100%;border:1.5px solid #cfcfcf;border-radius:10px;background:#fff;padding:0 12px;font:inherit;cursor:pointer;white-space:nowrap}
+#ccbtn img,.ccl li img{width:22px;height:16px;object-fit:cover;border-radius:2px;box-shadow:0 0 0 1px #ddd}
+.ccl{position:absolute;top:calc(100% + 4px);left:0;width:300px;max-height:300px;overflow:auto;background:#fff;border:1.5px solid #cfcfcf;border-radius:10px;z-index:30;box-shadow:0 10px 30px rgba(0,0,0,.15)}
+.ccl[hidden]{display:none}.ccl input{width:calc(100% - 16px);margin:8px;border:1.5px solid #cfcfcf;border-radius:8px;padding:9px;font:inherit}
+.ccl ul{list-style:none}.ccl li{display:flex;align-items:center;gap:10px;padding:9px 12px;cursor:pointer}.ccl li:hover,.ccl li.on{background:var(--soft)}.ccl li span:last-child{margin-left:auto;color:var(--grey)}
+.hint{font-size:13px;margin-top:5px;color:#b00020}.lnk{background:none;border:0;color:var(--red);font:inherit;font-weight:700;text-decoration:underline;cursor:pointer;margin:4px 14px 0 0;padding:0}
+@media(max-width:520px){.ccl{width:260px}}
 .opt{display:block;border:1.5px solid #cfcfcf;border-radius:10px;padding:13px;margin-bottom:8px;cursor:pointer;font-weight:600}.opt input{margin-right:8px}
 @media(max-width:860px){.co{grid-template-columns:1fr}.sum{position:static;order:-1}.f{grid-template-columns:1fr}}
 </style></head><body>
@@ -32,7 +40,7 @@
    <h1>Checkout</h1>
    <h2>Contact</h2>
    <div class="f"><div class="w"><label for="email">Email</label><input id="email" type="email" required autocomplete="email" placeholder="you@example.com"></div>
-   <div class="w"><label for="phone">Phone</label><input id="phone" type="tel" required autocomplete="tel" placeholder="For delivery updates"></div></div>
+   <div class="w"><label for="phone">Phone</label><div class="ph"><div class="cc"><button type="button" id="ccbtn" aria-haspopup="listbox" aria-expanded="false"><img id="ccflag" alt="" width="22" height="16"><span id="ccdial">+1</span><span aria-hidden="true">▾</span></button><div class="ccl" id="ccl" hidden><input id="ccs" placeholder="Search country" aria-label="Search country" autocomplete="off"><ul id="ccul" role="listbox"></ul></div></div><input id="phone" type="tel" inputmode="tel" required autocomplete="tel-national" placeholder="Phone number"></div><div class="hint" id="phmsg" role="alert"></div></div></div>
    <h2>Shipping address</h2>
    <div class="f">
     <div class="w"><label for="name">Full name</label><input id="name" required autocomplete="name"></div>
@@ -41,7 +49,8 @@
     <div><label for="city">City</label><input id="city" required autocomplete="address-level2"></div>
     <div><label for="state">State</label><input id="state" required autocomplete="address-level1"></div>
     <div><label for="zip">ZIP code</label><input id="zip" required autocomplete="postal-code"></div>
-    <div><label for="country">Country</label><select id="country"><option>United States</option><option>Canada</option><option>United Kingdom</option><option>Australia</option></select></div>
+    <div><label for="country">Country</label><select id="country" onchange="onCountry()"><option>United States</option><option>Canada</option><option>United Kingdom</option><option>Australia</option></select></div>
+    <div class="w" id="addrmsg" role="alert"></div>
     <div class="w"><label for="notes">Order notes (optional)</label><textarea id="notes" rows="2"></textarea></div>
    </div>
    <h2>Payment</h2>
@@ -85,13 +94,13 @@ function renderPay(){
  $("pomsg").textContent=hasPO?CONFIG.PAYONEER_MESSAGE:"No payment is taken in test mode.";
  const show=()=>{const v=document.querySelector('input[name=pm]:checked').value;$("pp").style.display=v==="paypal"?"":"none";$("po").style.display=v==="paypal"?"none":""};
  document.querySelectorAll('input[name=pm]').forEach(r=>r.onchange=show);show();
- $("place").onclick=()=>{if(!$("form").reportValidity())return;const v=document.querySelector('input[name=pm]:checked').value;
+ $("place").onclick=async()=>{if(!(await validateAll()))return;const v=document.querySelector('input[name=pm]:checked').value;
   finish(v==="payoneer"?build("Payoneer","Awaiting payment",""):build("Test","Test - not paid",""))};
  if(hasPP){
   const s=document.createElement("script");
   s.src=`https://www.paypal.com/sdk/js?client-id=${CONFIG.PAYPAL_CLIENT_ID}&currency=${CONFIG.CURRENCY}`;
   s.onload=()=>paypal.Buttons({
-   onClick:(d,a)=>$("form").reportValidity()?a.resolve():a.reject(),
+   onClick:async(d,a)=>(await validateAll())?a.resolve():a.reject(),
    createOrder:(d,a)=>a.order.create({purchase_units:[{description:"SvDealsStore order",amount:{value:total.toFixed(2),currency_code:CONFIG.CURRENCY}}]}),
    onApprove:(d,a)=>a.order.capture().then(c=>finish(build("PayPal","Paid",c.id))),
    onError:()=>alert("Payment could not be completed. You have not been charged. Please try again.")
@@ -99,6 +108,93 @@ function renderPay(){
   s.onerror=()=>{$("pp").innerHTML='<div class="note">PayPal could not load. Refresh the page or choose another option.</div>'};
   document.body.appendChild(s);
  }
+}
+
+/* ---------- phone with country code + flags ---------- */
+const CC=("US:United States:1,CA:Canada:1,GB:United Kingdom:44,AU:Australia:61,PK:Pakistan:92,IN:India:91,AE:United Arab Emirates:971,SA:Saudi Arabia:966,QA:Qatar:974,KW:Kuwait:965,BH:Bahrain:973,OM:Oman:968,TR:Turkey:90,DE:Germany:49,FR:France:33,IT:Italy:39,ES:Spain:34,NL:Netherlands:31,BE:Belgium:32,CH:Switzerland:41,AT:Austria:43,SE:Sweden:46,NO:Norway:47,DK:Denmark:45,FI:Finland:358,IE:Ireland:353,PT:Portugal:351,PL:Poland:48,GR:Greece:30,NZ:New Zealand:64,SG:Singapore:65,MY:Malaysia:60,ID:Indonesia:62,PH:Philippines:63,TH:Thailand:66,VN:Vietnam:84,JP:Japan:81,KR:South Korea:82,CN:China:86,HK:Hong Kong:852,BD:Bangladesh:880,LK:Sri Lanka:94,NP:Nepal:977,EG:Egypt:20,ZA:South Africa:27,NG:Nigeria:234,KE:Kenya:254,MA:Morocco:212,MX:Mexico:52,BR:Brazil:55,AR:Argentina:54,CL:Chile:56,CO:Colombia:57,PE:Peru:51,RU:Russia:7,UA:Ukraine:380").split(",").map(x=>{const p=x.split(":");return{iso:p[0],name:p[1],dial:p[2]}});
+const CTRY_ISO={"United States":"US","Canada":"CA","United Kingdom":"GB","Australia":"AU"};
+let cur=CC[0],ccTouched=false;
+const flag=iso=>`https://flagcdn.com/w40/${iso.toLowerCase()}.png`;
+function setCC(c,touched){cur=c;if(touched)ccTouched=true;$("ccflag").src=flag(c.iso);$("ccflag").alt=c.name;$("ccdial").textContent="+"+c.dial;$("ccbtn").setAttribute("aria-label","Country code: "+c.name+" +"+c.dial)}
+function drawCC(q){
+ q=(q||"").toLowerCase().replace("+","");
+ $("ccul").innerHTML=CC.filter(c=>!q||c.name.toLowerCase().includes(q)||c.dial.startsWith(q)||c.iso.toLowerCase()===q).map(c=>`<li role="option" data-i="${c.iso}" class="${c.iso===cur.iso?"on":""}"><img src="${flag(c.iso)}" alt="" width="22" height="16" onerror="this.style.visibility='hidden'"><span>${c.name}</span><span>+${c.dial}</span></li>`).join("");
+}
+function toggleCC(open){$("ccl").hidden=!open;$("ccbtn").setAttribute("aria-expanded",open);if(open){$("ccs").value="";drawCC("");$("ccs").focus()}}
+function initPhone(){
+ setCC(CC[0],false);
+ $("ccbtn").onclick=()=>toggleCC($("ccl").hidden);
+ $("ccs").oninput=e=>drawCC(e.target.value);
+ $("ccul").onclick=e=>{const li=e.target.closest("li");if(!li)return;setCC(CC.find(c=>c.iso===li.dataset.i),true);toggleCC(false);$("phone").focus()};
+ document.addEventListener("click",e=>{if(!e.target.closest(".cc"))toggleCC(false)});
+ document.addEventListener("keydown",e=>{if(e.key==="Escape")toggleCC(false)});
+ $("phone").addEventListener("input",()=>{$("phmsg").textContent=""});
+ ["city","state","zip"].forEach(i=>$(i).addEventListener("input",()=>{keepCity=false;showAddr("")}));
+ $("zip").addEventListener("blur",()=>addrCheck(false));
+ onCountry();
+}
+function onCountry(){
+ const c=$("country").value,iso=CTRY_ISO[c];
+ if(!ccTouched&&iso)setCC(CC.find(x=>x.iso===iso),false);
+ $("zip").placeholder=c==="United States"?"ZIP code":"Postal code";
+ keepCity=false;showAddr("");
+}
+function digits(){return $("phone").value.replace(/\D/g,"")}
+function phoneOk(){
+ let d=digits();if(cur.dial==="1"&&d.length===11&&d[0]==="1")d=d.slice(1);
+ const bad=m=>{$("phmsg").textContent=m;$("phone").focus();return false};
+ if(!d)return bad("Please enter your phone number.");
+ if(cur.dial==="1"){if(d.length!==10)return bad("US and Canada numbers have 10 digits (area code + number).")}
+ else if(d.length<6||d.length+cur.dial.length>15)return bad("This phone number does not look right for "+cur.name+".");
+ $("phmsg").textContent="";return true;
+}
+function fullPhone(){let d=digits();if(cur.dial==="1"&&d.length===11&&d[0]==="1")d=d.slice(1);return "+"+cur.dial+" "+d}
+
+/* ---------- address checks ---------- */
+const ZR={"United States":{cc:"us",re:/^\d{5}(-\d{4})?$/,key:z=>z.slice(0,5),state:true,city:true},
+ "Canada":{cc:"ca",re:/^[A-Za-z]\d[A-Za-z][ -]?\d[A-Za-z]\d$/,key:z=>z.replace(/[ -]/g,"").slice(0,3).toUpperCase(),state:true,city:false},
+ "United Kingdom":{cc:"gb",re:/^[A-Za-z]{1,2}\d[A-Za-z\d]?\s*\d[A-Za-z]{2}$/,key:z=>z.replace(/\s+/g,"").slice(0,-3).toUpperCase(),state:false,city:false},
+ "Australia":{cc:"au",re:/^\d{4}$/,key:z=>z,state:true,city:true}};
+let keepCity=false;
+const norm=t=>(t||"").toLowerCase().replace(/[^a-z0-9 ]/g,"").replace(/\s+/g," ").trim();
+function showAddr(msg,fix,allowKeep){
+ const b=$("addrmsg");b.innerHTML="";if(!msg)return;
+ const t=document.createElement("div");t.className="hint";t.textContent=msg;b.appendChild(t);
+ if(fix){const a=document.createElement("button");a.type="button";a.className="lnk";a.textContent="Use "+fix.city+", "+fix.abbr;a.onclick=()=>{$("city").value=fix.city;$("state").value=fix.abbr;keepCity=false;showAddr("")};b.appendChild(a)}
+ if(allowKeep){const k=document.createElement("button");k.type="button";k.className="lnk";k.textContent="Keep my city";k.onclick=()=>{keepCity=true;showAddr("")};b.appendChild(k)}
+}
+async function addrCheck(strict){
+ const country=$("country").value,R=ZR[country],zip=$("zip").value.trim(),street=$("addr").value.trim();
+ if(strict){
+  if(street.length<5||!/\d/.test(street)||!/[A-Za-z]/.test(street)){showAddr("Please enter your full street address with the house or building number, for example 123 Main St.");$("addr").focus();return false}
+ }
+ if(!zip){return !strict?true:(showAddr("Please enter your ZIP/postal code."),$("zip").focus(),false)}
+ if(!R.re.test(zip)){showAddr("This ZIP/postal code does not look right for "+country+".");return false}
+ let places=[];
+ try{
+  const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),6000);
+  const r=await fetch("https://api.zippopotam.us/"+R.cc+"/"+R.key(zip),{signal:ctl.signal});clearTimeout(tm);
+  if(r.status===404){showAddr("We could not find this ZIP/postal code in "+country+". Please check it.");return false}
+  if(!r.ok)return true;
+  places=(await r.json()).places||[];
+ }catch(e){return true}
+ if(!places.length)return true;
+ const p0=places[0],fix={city:p0["place name"],abbr:p0["state abbreviation"]};
+ if(!$("city").value.trim()&&!$("state").value.trim()){$("city").value=fix.city;$("state").value=fix.abbr;showAddr("");return true}
+ if(R.state){
+  const st=norm($("state").value);
+  if(!places.some(p=>norm(p["state abbreviation"])===st||norm(p.state)===st)){showAddr("ZIP code "+zip+" belongs to "+p0.state+" ("+fix.abbr+"), but you entered \""+$("state").value.trim()+"\".",fix,false);return false}
+ }
+ if(R.city&&!keepCity){
+  const ct=norm($("city").value);
+  if(!places.some(p=>{const n=norm(p["place name"]);return n===ct||n.includes(ct)||ct.includes(n)})){showAddr("ZIP code "+zip+" is in "+fix.city+", "+fix.abbr+", but you entered \""+$("city").value.trim()+"\".",fix,true);return false}
+ }
+ showAddr("");return true;
+}
+async function validateAll(){
+ if(!$("form").reportValidity())return false;
+ if(!phoneOk())return false;
+ return await addrCheck(true);
 }
 function recalc(){
  total=calcTotal();$("tot").textContent=money(total);
@@ -121,7 +217,7 @@ async function applyCoupon(){
 function removeCoupon(){coupon=null;disc=0;recalc();cmsg("",false);$("cpn").disabled=false;$("cpn").value="";$("cpnbtn").textContent="Apply";$("cpnbtn").onclick=applyCoupon}
 function build(method,pstatus,pid){
  const v=i=>$(i).value.trim();
- return {id:"SV-"+Date.now().toString(36).toUpperCase().slice(-6),name:v("name"),email:v("email"),phone:v("phone"),
+ return {id:"SV-"+Date.now().toString(36).toUpperCase().slice(-6),name:v("name"),email:v("email"),phone:fullPhone(),
   address:v("addr")+(v("addr2")?", "+v("addr2"):""),city:v("city"),state:v("state"),zip:v("zip"),country:$("country").value,notes:v("notes"),
   items:lines.map(l=>({id:l.p.id,name:l.p.name,qty:l.q,price:l.p.price})),items_text:lines.map(l=>l.q+" x "+l.p.name+" ($"+l.p.price.toFixed(2)+")").join("\n"),
   subtotal:+sub.toFixed(2),shipping:+ship.toFixed(2),discount:disc,coupon_code:coupon?coupon.code:null,total,payment_method:method,payment_status:pstatus,paypal_id:pid,status:"New"};
@@ -143,4 +239,5 @@ async function finish(o){
  <p style="margin-top:22px"><a class="btn red" href="index.html">Continue shopping</a></p></div>`;
  window.scrollTo(0,0);
 }
+if(lines.length)initPhone();
 </script></body></html>
